@@ -24,13 +24,13 @@
 <body class="min-h-screen pb-24">
 
   <!-- ONBOARDING / SETUP -->
-  <div id="onboardingView" class="hidden min-h-screen flex items-center justify-center p-4">
+  <div id="onboardingView" class="hidden min-h-screen flex items-center justify-center p-4 py-8">
     <div class="w-full max-w-lg card rounded-3xl p-6 sm:p-8 shadow-2xl">
       <div class="flex items-center gap-3 mb-6">
         <div class="w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xl">🏠</div>
         <div>
           <h1 class="text-2xl font-bold tracking-tight">Nossa Casa.</h1>
-          <p class="text-xs text-gray-400">Configure seu lar em menos de 1 minuto</p>
+          <p class="text-xs text-gray-400">Personalize os cômodos e moradores do seu lar</p>
         </div>
       </div>
 
@@ -40,6 +40,62 @@
           <input id="setupHouseName" type="text" value="Nosso Apê" placeholder="Ex: Nosso Apê, Casa 42..." class="w-full input-dark rounded-xl px-4 py-3 text-sm" />
         </div>
 
+        <!-- CÔMODOS E ESPAÇOS -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold uppercase tracking-wider text-gray-400">Cômodos da Casa</label>
+            <span id="setupRoomTotalBadge" class="text-[11px] text-indigo-300 font-semibold">6 espaços</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="card rounded-xl p-3 flex items-center justify-between">
+              <span class="text-xs font-medium">🛏️ Quartos</span>
+              <select id="setupBedrooms" onchange="updateSetupRoomPreview()" class="input-dark rounded-lg px-2 py-1 text-xs font-semibold">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+            <div class="card rounded-xl p-3 flex items-center justify-between">
+              <span class="text-xs font-medium">🚿 Banheiros</span>
+              <select id="setupBathrooms" onchange="updateSetupRoomPreview()" class="input-dark rounded-lg px-2 py-1 text-xs font-semibold">
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
+              <span class="text-xs font-medium">🍳 Cozinha</span>
+              <input id="setupHasKitchen" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-indigo-500 rounded" />
+            </label>
+            <label class="card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
+              <span class="text-xs font-medium">🛋️ Sala</span>
+              <input id="setupHasLiving" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-indigo-500 rounded" />
+            </label>
+            <label class="card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
+              <span class="text-xs font-medium">🌅 Varanda</span>
+              <input id="setupHasBalcony" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-indigo-500 rounded" />
+            </label>
+            <label class="card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
+              <span class="text-xs font-medium">🧺 Lavanderia</span>
+              <input id="setupHasLaundry" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-indigo-500 rounded" />
+            </label>
+          </div>
+
+          <!-- Cômodo personalizado no setup -->
+          <div class="flex gap-2">
+            <input id="setupCustomRoomInput" type="text" placeholder="Outro espaço (ex: Escritório, Quintal...)" class="flex-1 input-dark rounded-xl px-3 py-2 text-xs" onkeydown="if(event.key==='Enter'){event.preventDefault(); addSetupCustomRoom();}" />
+            <button type="button" onclick="addSetupCustomRoom()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200">+ Espaço</button>
+          </div>
+          <div id="setupRoomsChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- PET E PLANTAS -->
         <div class="grid grid-cols-2 gap-3">
           <label class="card rounded-xl p-3.5 flex items-center justify-between cursor-pointer">
             <span class="text-sm font-medium">🐶 Tem Pet?</span>
@@ -51,6 +107,7 @@
           </label>
         </div>
 
+        <!-- MORADORES -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <label class="text-xs font-semibold uppercase tracking-wider text-gray-400">Moradores</label>
@@ -71,19 +128,31 @@
     </div>
   </div>
 
+  <!-- WHO AM I PICKER (DEVICE PROFILE) -->
+  <div id="profilePickerView" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md card rounded-3xl p-6 sm:p-8 text-center space-y-6 shadow-2xl">
+      <div>
+        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-2xl mx-auto mb-3">👋</div>
+        <h2 id="pickerHouseTitle" class="text-xl font-bold">Quem está usando este aparelho?</h2>
+        <p class="text-xs text-gray-400 mt-1">Seu painel inicial vai destacar suas tarefas primeiro</p>
+      </div>
+      <div id="pickerMembersGrid" class="grid grid-cols-1 gap-2.5"></div>
+    </div>
+  </div>
+
   <!-- MAIN APP -->
   <div id="mainApp" class="hidden max-w-3xl mx-auto px-4 pt-5">
     <!-- TOP HEADER -->
-    <header class="flex items-center justify-between mb-5">
+    <header class="flex items-center justify-between gap-2 mb-5">
       <div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <span class="text-lg">🏠</span>
           <h1 id="headerHouseName" class="text-xl font-bold tracking-tight">Nossa Casa.</h1>
-          <span id="headerCode" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-gray-400 border border-white/10"></span>
+          <button id="activeUserBadge" onclick="openProfileSwitcher()" title="Trocar quem está usando" class="text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 transition hover:opacity-85"></button>
         </div>
         <p id="headerDate" class="text-xs text-gray-400 mt-0.5"></p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <button onclick="openTaskModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
           <span>+</span> Tarefa
         </button>
@@ -91,8 +160,19 @@
       </div>
     </header>
 
-    <!-- TAB 1: HOJE & A VENCER -->
+    <!-- TAB 1: HOJE & A VENCER (PAINEL PERSONALIZADO) -->
     <section id="tab-hoje" class="space-y-5">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 id="personalGreeting" class="text-base font-bold text-gray-100">Olá!</h2>
+          <p class="text-xs text-gray-400">Suas prioridades e tarefas compartilhadas da casa</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-[#1A1D26] p-1 rounded-xl border border-[#2A2F3D]">
+          <button id="viewMineBtn" onclick="setHomeScope('mine')" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition bg-indigo-600 text-white">Meu Painel</button>
+          <button id="viewAllBtn" onclick="setHomeScope('all')" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition text-gray-400 hover:text-white">Casa Toda</button>
+        </div>
+      </div>
+
       <!-- Banner A Vencer -->
       <div class="card rounded-2xl p-4 border-l-4 border-l-amber-500">
         <div class="flex items-center justify-between mb-3">
@@ -116,13 +196,25 @@
         <div id="scoreboard" class="space-y-3"></div>
       </div>
 
-      <!-- Tarefas de Hoje / Próximas -->
+      <!-- Tarefas Prioritárias -->
       <div>
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-gray-200">Prioridades do Dia</h2>
+          <h2 id="todaySectionTitle" class="text-sm font-bold text-gray-200">Minhas Próximas Tarefas</h2>
           <span id="todayListCount" class="text-xs text-gray-400"></span>
         </div>
         <div id="todayTasksList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Tarefas do Outro Morador -->
+      <div id="otherMembersSection" class="hidden pt-1">
+        <button onclick="toggleOtherTasks()" class="w-full card rounded-2xl px-4 py-3 flex items-center justify-between text-left hover:border-white/20 transition">
+          <div class="flex items-center gap-2">
+            <span class="text-sm">👀</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Tarefas dos outros moradores</span>
+          </div>
+          <span id="otherMembersCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/5 text-gray-300">0</span>
+        </button>
+        <div id="otherMembersList" class="hidden space-y-2.5 mt-2.5"></div>
       </div>
     </section>
 
@@ -154,8 +246,11 @@
       <div class="card rounded-2xl p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <input id="searchTask" oninput="renderRoutine()" type="text" placeholder="Buscar tarefa ou cômodo..." class="flex-1 min-w-[180px] input-dark rounded-xl px-3 py-2 text-xs" />
+          <button onclick="openRoomsModal()" class="bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl transition">
+            🚪 Cômodos
+          </button>
           <button onclick="autoDistributeTasks()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold px-3 py-2 rounded-xl transition">
-            ⚖️ Distribuir "A definir"
+            ⚖️ Distribuir
           </button>
         </div>
         <div class="flex gap-2 overflow-x-auto pb-1">
@@ -197,9 +292,11 @@
           </div>
         </div>
 
-        <!-- Itens Frequentes -->
         <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2">⚡ Frequentes (1 clique para adicionar)</p>
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">⚡ Frequentes (1 clique para adicionar)</p>
+            <button onclick="saveCurrentToFrequent()" class="text-[11px] text-indigo-400 hover:text-indigo-300 font-semibold">+ Salvar digitado nos frequentes</button>
+          </div>
           <div id="frequentChips" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
@@ -235,31 +332,23 @@
     </div>
   </nav>
 
-  <!-- MODAL NOVA/EDITAR TAREFA -->
+  <!-- MODAL NOVA / EDITAR TAREFA -->
   <div id="taskModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-md card rounded-3xl p-6 space-y-4">
+    <div class="w-full max-w-md card rounded-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Nova Tarefa</h3>
+        <h3 id="taskModalHeading" class="text-lg font-bold">Nova Tarefa</h3>
         <button onclick="closeTaskModal()" class="text-gray-400 hover:text-white">✕</button>
       </div>
+      <input type="hidden" id="editingTaskId" value="" />
       <div class="space-y-3">
         <div>
           <label class="block text-xs text-gray-400 mb-1">Descrição da tarefa</label>
-          <input id="taskTitle" type="text" placeholder="Ex: Lavar varanda, Trocar filtro..." class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="taskTitle" type="text" placeholder="Ex: Limpar fogão e bancada..." class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-gray-400 mb-1">Cômodo / Categoria</label>
-            <select id="taskCategory" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs">
-              <option value="Cozinha">Cozinha</option>
-              <option value="Pet">Pet</option>
-              <option value="Banheiro">Banheiro</option>
-              <option value="Quarto">Quarto</option>
-              <option value="Sala & Varanda">Sala & Varanda</option>
-              <option value="Lavanderia">Lavanderia</option>
-              <option value="Plantas">Plantas</option>
-              <option value="Limpeza Pesada">Limpeza Pesada</option>
-            </select>
+            <select id="taskCategory" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs"></select>
           </div>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Prioridade</label>
@@ -273,33 +362,73 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-gray-400 mb-1">Recorrência</label>
-            <select id="taskFreq" onchange="toggleCustomDays()" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs">
+            <select id="taskFreq" onchange="toggleFreqOptions()" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs">
               <option value="1">Diária (1 dia)</option>
+              <option value="3">A cada 3 dias</option>
               <option value="7" selected>Semanal (7 dias)</option>
               <option value="15">Quinzenal (15 dias)</option>
               <option value="30">Mensal (30 dias)</option>
               <option value="custom">A cada X dias...</option>
+              <option value="weekdays">Dias da semana...</option>
               <option value="0">Única (não repete)</option>
             </select>
           </div>
           <div id="customDaysWrap" class="hidden">
             <label class="block text-xs text-gray-400 mb-1">Intervalo (dias)</label>
-            <input id="taskCustomDays" type="number" min="1" value="20" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm" />
+            <input id="taskCustomDays" type="number" min="1" value="5" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm" />
           </div>
           <div id="dueDateWrap">
-            <label class="block text-xs text-gray-400 mb-1">Vencimento</label>
+            <label class="block text-xs text-gray-400 mb-1">Próximo vencimento</label>
             <input id="taskDueDate" type="date" class="w-full input-dark rounded-xl px-3 py-2 text-xs" />
           </div>
         </div>
+
+        <div id="weekdaysWrap" class="hidden">
+          <label class="block text-xs text-gray-400 mb-1.5">Repetir nos dias</label>
+          <div class="grid grid-cols-7 gap-1" id="weekdayButtons">
+            <button type="button" data-day="0" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Dom</button>
+            <button type="button" data-day="1" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Seg</button>
+            <button type="button" data-day="2" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Ter</button>
+            <button type="button" data-day="3" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Qua</button>
+            <button type="button" data-day="4" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Qui</button>
+            <button type="button" data-day="5" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Sex</button>
+            <button type="button" data-day="6" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Sáb</button>
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs text-gray-400 mb-1">Responsável</label>
           <select id="taskAssignee" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs"></select>
         </div>
       </div>
-      <div class="flex gap-2 pt-2">
-        <button onclick="closeTaskModal()" class="flex-1 py-2.5 rounded-xl border border-white/10 text-xs font-semibold text-gray-300">Cancelar</button>
-        <button onclick="saveNewTask()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Salvar Tarefa</button>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button id="deleteTaskBtn" type="button" onclick="deleteEditingTask()" class="hidden py-2.5 px-3.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold">
+          🗑️ Excluir
+        </button>
+        <div class="flex gap-2 flex-1 justify-end">
+          <button onclick="closeTaskModal()" class="py-2.5 px-4 rounded-xl border border-white/10 text-xs font-semibold text-gray-300">Cancelar</button>
+          <button onclick="saveTaskForm()" class="py-2.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Salvar</button>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL GERENCIAR CÔMODOS -->
+  <div id="roomsModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md card rounded-3xl p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Cômodos & Espaços</h3>
+        <button onclick="closeRoomsModal()" class="text-gray-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-gray-400">Adicione, renomeie ou remova cômodos da sua casa.</p>
+
+      <div class="flex gap-2">
+        <input id="newRoomNameInput" type="text" placeholder="Ex: Escritório, Quarto Hóspedes..." class="flex-1 input-dark rounded-xl px-3.5 py-2.5 text-sm" onkeydown="if(event.key==='Enter') addNewRoom()" />
+        <button onclick="addNewRoom()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 rounded-xl text-sm">+</button>
+      </div>
+
+      <div id="roomsManageList" class="space-y-2"></div>
     </div>
   </div>
 
@@ -310,12 +439,25 @@
         <h3 class="text-lg font-bold">Configurações da Casa</h3>
         <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white">✕</button>
       </div>
-      <p class="text-xs text-gray-400">Os dados ficam salvos no seu navegador. Você pode exportar um backup JSON ou reconfigurar a casa.</p>
+      <p class="text-xs text-gray-400">Gerencie cômodos, troque o morador ativo ou faça backup dos seus dados.</p>
       <div class="space-y-2">
+        <button onclick="closeSettingsModal(); openRoomsModal();" class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between">
+          <span>🚪 Gerenciar cômodos e espaços</span>
+          <span class="text-gray-400">→</span>
+        </button>
+        <button onclick="closeSettingsModal(); openProfileSwitcher();" class="w-full py-2.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-xs font-semibold text-left flex items-center justify-between">
+          <span>👤 Trocar morador deste aparelho</span>
+          <span>→</span>
+        </button>
         <button onclick="exportBackup()" class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between">
           <span>📥 Exportar backup (.json)</span>
           <span class="text-gray-400">→</span>
         </button>
+        <label class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between cursor-pointer">
+          <span>📤 Importar backup (.json)</span>
+          <span class="text-gray-400">→</span>
+          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+        </label>
         <button onclick="resetAllData()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold text-left flex items-center justify-between">
           <span>🗑️ Resetar casa e refazer setup</span>
           <span>→</span>
@@ -325,11 +467,16 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'nossa_casa_v1';
+    const STORAGE_KEY = 'nossa_casa_v3';
+    const DEVICE_USER_KEY = 'nossa_casa_device_user';
     const PALETTE = ['#818CF8', '#34D399', '#FBBF24', '#F472B6', '#38BDF8', '#A78BFA'];
+    const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    let setupExtraRooms = [];
 
     let state = {
       house: null,
+      rooms: [],
       members: [],
       tasks: [],
       shopping: [],
@@ -344,10 +491,14 @@
         { name: 'Papel toalha', qty: '1 pct', cat: 'Limpeza' }
       ],
       busyMode: false,
+      homeScope: 'mine',
+      showOtherTasks: false,
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth(),
       selectedDate: toISODate(new Date())
     };
+
+    let currentMemberId = null;
 
     function toISODate(d) {
       const tz = d.getTimezoneOffset() * 60000;
@@ -359,6 +510,17 @@
       const dt = new Date(y, m - 1, d);
       dt.setDate(dt.getDate() + Number(days));
       return toISODate(dt);
+    }
+
+    function getNextWeekdayDate(fromIso, weekdays) {
+      if (!weekdays || !weekdays.length) return addDays(fromIso, 7);
+      for (let i = 1; i <= 7; i++) {
+        const candidate = addDays(fromIso, i);
+        const [y, m, d] = candidate.split('-').map(Number);
+        const dow = new Date(y, m - 1, d).getDay();
+        if (weekdays.includes(dow)) return candidate;
+      }
+      return addDays(fromIso, 7);
     }
 
     function diffDaysFromToday(isoStr) {
@@ -373,15 +535,84 @@
     }
 
     function loadState() {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nossa_casa_v2') || localStorage.getItem('nossa_casa_v1');
       if (raw) {
         try {
           state = { ...state, ...JSON.parse(raw) };
+          if (!state.rooms || !state.rooms.length) {
+            state.rooms = [...new Set(state.tasks.map(t => t.category))];
+          }
         } catch (e) {}
       }
+      currentMemberId = localStorage.getItem(DEVICE_USER_KEY);
     }
 
-    // ONBOARDING
+    function getCurrentMember() {
+      return state.members.find(m => m.id === currentMemberId) || state.members[0] || null;
+    }
+
+    // ONBOARDING & CÔMODOS
+    function getSelectedSetupRooms() {
+      const rooms = [];
+      if (document.getElementById('setupHasKitchen').checked) rooms.push('Cozinha');
+      if (document.getElementById('setupHasLiving').checked) rooms.push('Sala');
+      if (document.getElementById('setupHasBalcony').checked) rooms.push('Varanda');
+      if (document.getElementById('setupHasLaundry').checked) rooms.push('Lavanderia');
+
+      const beds = Number(document.getElementById('setupBedrooms').value);
+      if (beds === 1) rooms.push('Quarto');
+      else if (beds > 1) {
+        for (let i = 1; i <= beds; i++) {
+          rooms.push(i === 1 ? 'Quarto 1 (Casal)' : `Quarto ${i}`);
+        }
+      }
+
+      const baths = Number(document.getElementById('setupBathrooms').value);
+      if (baths === 1) rooms.push('Banheiro');
+      else if (baths > 1) {
+        for (let i = 1; i <= baths; i++) {
+          rooms.push(`Banheiro ${i}`);
+        }
+      }
+
+      setupExtraRooms.forEach(r => {
+        if (!rooms.includes(r)) rooms.push(r);
+      });
+
+      return rooms;
+    }
+
+    function addSetupCustomRoom() {
+      const inp = document.getElementById('setupCustomRoomInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!setupExtraRooms.includes(val)) {
+        setupExtraRooms.push(val);
+      }
+      inp.value = '';
+      updateSetupRoomPreview();
+    }
+
+    function removeSetupExtraRoom(idx) {
+      setupExtraRooms.splice(idx, 1);
+      updateSetupRoomPreview();
+    }
+
+    function updateSetupRoomPreview() {
+      const rooms = getSelectedSetupRooms();
+      document.getElementById('setupRoomTotalBadge').textContent = `${rooms.length} espaços`;
+      const chips = document.getElementById('setupRoomsChips');
+      chips.innerHTML = rooms.map(r => {
+        const extraIdx = setupExtraRooms.indexOf(r);
+        return `
+          <span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-white/5 text-gray-300 border border-white/10">
+            ${r}
+            ${extraIdx > -1 ? `<button type="button" onclick="removeSetupExtraRoom(${extraIdx})" class="text-rose-400 hover:text-rose-300 ml-1">✕</button>` : ''}
+          </span>
+        `;
+      }).join('');
+    }
+
     function renderSetupMembers() {
       const count = Number(document.getElementById('setupMemberCount').value);
       const container = document.getElementById('setupMembersList');
@@ -397,39 +628,68 @@
       }
     }
 
-    function buildPresetTasks(hasPet, hasPlants) {
+    function buildPresetTasks(rooms, hasPet, hasPlants) {
       const today = toISODate(new Date());
-      const base = [
-        // Cozinha
-        { title: 'Lavar louça e secar pia', cat: 'Cozinha', prio: 'Alta', freq: 1, offset: 0 },
-        { title: 'Tirar lixo orgânico e reciclável', cat: 'Cozinha', prio: 'Alta', freq: 2, offset: 0 },
-        { title: 'Limpar fogão e bancada', cat: 'Cozinha', prio: 'Média', freq: 3, offset: 1 },
-        { title: 'Limpar geladeira por dentro', cat: 'Cozinha', prio: 'Baixa', freq: 15, offset: 6 },
-        { title: 'Limpar micro-ondas e airfryer', cat: 'Cozinha', prio: 'Média', freq: 7, offset: 3 },
-        { title: 'Organizar despensa e conferir validades', cat: 'Cozinha', prio: 'Baixa', freq: 15, offset: 8 },
-        // Banheiro
-        { title: 'Lavar vaso sanitário e pia', cat: 'Banheiro', prio: 'Alta', freq: 7, offset: 1 },
-        { title: 'Lavar box e azulejos', cat: 'Banheiro', prio: 'Média', freq: 15, offset: 4 },
-        { title: 'Trocar toalhas de banho e rosto', cat: 'Banheiro', prio: 'Média', freq: 7, offset: 2 },
-        { title: 'Repor papel higiênico e sabonete', cat: 'Banheiro', prio: 'Baixa', freq: 7, offset: 2 },
-        // Quarto
-        { title: 'Trocar roupa de cama e fronhas', cat: 'Quarto', prio: 'Média', freq: 7, offset: 2 },
-        { title: 'Aspirar e passar pano no quarto', cat: 'Quarto', prio: 'Média', freq: 7, offset: 3 },
-        { title: 'Organizar guarda-roupa e gavetas', cat: 'Quarto', prio: 'Baixa', freq: 30, offset: 12 },
-        // Sala & Varanda
-        { title: 'Varrer / aspirar sala', cat: 'Sala & Varanda', prio: 'Média', freq: 3, offset: 1 },
-        { title: 'Passar pano no piso da sala', cat: 'Sala & Varanda', prio: 'Média', freq: 7, offset: 3 },
-        { title: 'Tirar pó dos móveis e TV', cat: 'Sala & Varanda', prio: 'Baixa', freq: 7, offset: 4 },
-        { title: 'Lavar varanda (a cada 20 dias)', cat: 'Sala & Varanda', prio: 'Média', freq: 20, offset: 5 },
-        // Lavanderia
-        { title: 'Lavar roupas do dia a dia', cat: 'Lavanderia', prio: 'Alta', freq: 3, offset: 0 },
-        { title: 'Lavar roupas de cama e toalhas', cat: 'Lavanderia', prio: 'Média', freq: 7, offset: 2 },
-        { title: 'Dobrar e guardar roupas secas', cat: 'Lavanderia', prio: 'Média', freq: 3, offset: 1 },
-        { title: 'Limpar filtro da máquina de lavar', cat: 'Lavanderia', prio: 'Baixa', freq: 30, offset: 14 },
-        // Limpeza Pesada
-        { title: 'Limpar vidros e janelas', cat: 'Limpeza Pesada', prio: 'Baixa', freq: 30, offset: 15 },
-        { title: 'Limpar filtro do ar-condicionado / ventilador', cat: 'Limpeza Pesada', prio: 'Baixa', freq: 30, offset: 18 }
-      ];
+      const base = [];
+
+      rooms.forEach(room => {
+        const lower = room.toLowerCase();
+        if (lower === 'cozinha') {
+          base.push(
+            { title: 'Lavar louça e secar pia', cat: room, prio: 'Alta', freq: 1, offset: 0 },
+            { title: 'Tirar lixo orgânico e reciclável', cat: room, prio: 'Alta', freq: 2, offset: 0 },
+            { title: 'Limpar fogão e bancada', cat: room, prio: 'Média', freq: 3, offset: 1 },
+            { title: 'Limpar micro-ondas e airfryer', cat: room, prio: 'Média', freq: 7, offset: 3 },
+            { title: 'Limpar geladeira por dentro', cat: room, prio: 'Baixa', freq: 15, offset: 6 },
+            { title: 'Organizar despensa e conferir validades', cat: room, prio: 'Baixa', freq: 15, offset: 8 }
+          );
+        } else if (lower.startsWith('banheiro')) {
+          base.push(
+            { title: `Lavar vaso sanitário e pia (${room})`, cat: room, prio: 'Alta', freq: 7, offset: 1 },
+            { title: `Lavar box e azulejos (${room})`, cat: room, prio: 'Média', freq: 15, offset: 4 },
+            { title: `Trocar toalhas de banho e rosto (${room})`, cat: room, prio: 'Média', freq: 7, offset: 2 },
+            { title: `Repor papel higiênico e sabonete (${room})`, cat: room, prio: 'Baixa', freq: 7, offset: 2 }
+          );
+        } else if (lower.startsWith('quarto')) {
+          const isMain = lower.includes('1') || lower === 'quarto';
+          if (isMain) {
+            base.push(
+              { title: `Trocar roupa de cama e fronhas (${room})`, cat: room, prio: 'Média', freq: 7, offset: 2 },
+              { title: `Aspirar e passar pano (${room})`, cat: room, prio: 'Média', freq: 7, offset: 3 },
+              { title: `Organizar guarda-roupa e gavetas (${room})`, cat: room, prio: 'Baixa', freq: 30, offset: 12 }
+            );
+          } else {
+            base.push(
+              { title: `Varrer / aspirar e tirar pó (${room})`, cat: room, prio: 'Baixa', freq: 7, offset: 4 },
+              { title: `Organizar bancada / armário (${room})`, cat: room, prio: 'Baixa', freq: 15, offset: 8 }
+            );
+          }
+        } else if (lower === 'sala') {
+          base.push(
+            { title: 'Varrer / aspirar sala', cat: room, prio: 'Média', freq: 3, offset: 1 },
+            { title: 'Passar pano no piso da sala', cat: room, prio: 'Média', freq: 7, offset: 3 },
+            { title: 'Tirar pó dos móveis e TV', cat: room, prio: 'Baixa', freq: 7, offset: 4 },
+            { title: 'Limpar vidros e janelas', cat: room, prio: 'Baixa', freq: 30, offset: 15 }
+          );
+        } else if (lower === 'varanda') {
+          base.push(
+            { title: 'Lavar varanda', cat: room, prio: 'Média', freq: 20, offset: 5 },
+            { title: 'Limpar vidro / grade da varanda', cat: room, prio: 'Baixa', freq: 30, offset: 14 }
+          );
+        } else if (lower === 'lavanderia') {
+          base.push(
+            { title: 'Lavar roupas do dia a dia', cat: room, prio: 'Alta', freq: 3, offset: 0 },
+            { title: 'Lavar roupas de cama e toalhas', cat: room, prio: 'Média', freq: 7, offset: 2 },
+            { title: 'Dobrar e guardar roupas secas', cat: room, prio: 'Média', freq: 3, offset: 1 },
+            { title: 'Limpar filtro da máquina de lavar', cat: room, prio: 'Baixa', freq: 30, offset: 14 }
+          );
+        } else {
+          // Cômodo extra criado pelo usuário (ex: Escritório, Quintal)
+          base.push(
+            { title: `Limpar e organizar ${room}`, cat: room, prio: 'Média', freq: 7, offset: 3 }
+          );
+        }
+      });
 
       if (hasPet) {
         base.push(
@@ -455,6 +715,7 @@
         category: t.cat,
         priority: t.prio,
         freqDays: t.freq,
+        weekdays: [],
         dueDate: addDays(today, t.offset),
         assigneeId: null,
         shared: false,
@@ -468,6 +729,12 @@
       const hasPet = document.getElementById('setupHasPet').checked;
       const hasPlants = document.getElementById('setupHasPlants').checked;
       const count = Number(document.getElementById('setupMemberCount').value);
+      const selectedRooms = getSelectedSetupRooms();
+
+      const allCategories = [...selectedRooms];
+      if (hasPet && !allCategories.includes('Pet')) allCategories.push('Pet');
+      if (hasPlants && !allCategories.includes('Plantas')) allCategories.push('Plantas');
+      if (!allCategories.length) allCategories.push('Geral');
 
       const members = [];
       for (let i = 0; i < count; i++) {
@@ -482,8 +749,9 @@
         hasPet,
         hasPlants
       };
+      state.rooms = allCategories;
       state.members = members;
-      state.tasks = buildPresetTasks(hasPet, hasPlants);
+      state.tasks = buildPresetTasks(selectedRooms, hasPet, hasPlants);
       state.shopping = [
         { id: 's_1', name: 'Músculo / Carne moída', qty: '1 kg', cat: 'Açougue', checked: false },
         { id: 's_2', name: 'Batata doce', qty: '1,5 kg', cat: 'Hortifruti', checked: false },
@@ -494,23 +762,64 @@
       initApp();
     }
 
+    // PROFILE PICKER
+    function openProfileSwitcher() {
+      document.getElementById('onboardingView').classList.add('hidden');
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('profilePickerView').classList.remove('hidden');
+
+      document.getElementById('pickerHouseTitle').textContent = `${state.house.name} — Quem é você?`;
+      const grid = document.getElementById('pickerMembersGrid');
+      grid.innerHTML = state.members.map(m => `
+        <button onclick="selectDeviceUser('${m.id}')" class="card card-hover rounded-2xl p-4 flex items-center justify-between transition">
+          <div class="flex items-center gap-3">
+            <span class="w-4 h-4 rounded-full" style="background:${m.color}"></span>
+            <span class="text-base font-bold" style="color:${m.color}">${m.name}</span>
+          </div>
+          <span class="text-xs text-gray-400">Entrar →</span>
+        </button>
+      `).join('');
+    }
+
+    function selectDeviceUser(memberId) {
+      currentMemberId = memberId;
+      localStorage.setItem(DEVICE_USER_KEY, memberId);
+      initApp();
+    }
+
     // RENDERING
     function initApp() {
       if (!state.house) {
         document.getElementById('onboardingView').classList.remove('hidden');
+        document.getElementById('profilePickerView').classList.add('hidden');
         document.getElementById('mainApp').classList.add('hidden');
         document.getElementById('bottomNav').classList.add('hidden');
+        updateSetupRoomPreview();
         renderSetupMembers();
         return;
       }
 
+      if (!currentMemberId || !state.members.some(m => m.id === currentMemberId)) {
+        openProfileSwitcher();
+        return;
+      }
+
       document.getElementById('onboardingView').classList.add('hidden');
+      document.getElementById('profilePickerView').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
 
+      const me = getCurrentMember();
       document.getElementById('headerHouseName').textContent = state.house.name;
-      document.getElementById('headerCode').textContent = state.house.code;
+      const badge = document.getElementById('activeUserBadge');
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${me.color}"></span> ${me.name} ▾`;
+      badge.style.background = me.color + '22';
+      badge.style.color = me.color;
+      badge.style.border = `1px solid ${me.color}44`;
+
       document.getElementById('headerDate').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('personalGreeting').textContent = `Olá, ${me.name}!`;
 
       populateSelects();
       renderAll();
@@ -527,10 +836,15 @@
         tAss.innerHTML += `<option value="${m.id}">${m.name}</option>`;
       });
 
-      const cats = [...new Set(state.tasks.map(t => t.category))];
+      const allCats = [...new Set([...(state.rooms || []), ...state.tasks.map(t => t.category)])];
       const fCat = document.getElementById('filterCategory');
+      const tCat = document.getElementById('taskCategory');
       fCat.innerHTML = `<option value="all">Todos cômodos</option>`;
-      cats.forEach(c => fCat.innerHTML += `<option value="${c}">${c}</option>`);
+      tCat.innerHTML = '';
+      allCats.forEach(c => {
+        fCat.innerHTML += `<option value="${c}">${c}</option>`;
+        tCat.innerHTML += `<option value="${c}">${c}</option>`;
+      });
     }
 
     function renderAll() {
@@ -562,7 +876,11 @@
       return `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${map[prio] || map['Média']}">${prio}</span>`;
     }
 
-    function getFreqLabel(days) {
+    function getFreqLabel(t) {
+      if (t.weekdays && t.weekdays.length > 0) {
+        return t.weekdays.map(d => DAY_NAMES[d]).join('/');
+      }
+      const days = t.freqDays;
       if (!days || days === 0) return 'Única';
       if (days === 1) return 'Diária';
       if (days === 7) return 'Semanal';
@@ -579,6 +897,8 @@
       else if (diff === 0) { dueLabel = 'Vence hoje'; dueColor = 'text-amber-400 font-semibold'; }
       else if (diff === 1) { dueLabel = 'Amanhã'; dueColor = 'text-amber-300'; }
 
+      const isUnassigned = !t.assigneeId && !t.shared;
+
       return `
         <div class="card card-hover rounded-2xl p-3.5 flex items-start gap-3 transition ${t.completed ? 'opacity-50' : ''}">
           <button onclick="toggleComplete('${t.id}')" class="mt-0.5 w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition ${t.completed ? 'bg-emerald-500 border-emerald-500 text-black font-bold' : 'border-gray-500 hover:border-indigo-400'}">
@@ -587,12 +907,16 @@
           <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-2">
               <p class="text-sm font-semibold leading-snug ${t.completed ? 'line-through text-gray-500' : 'text-gray-100'}">${t.title}</p>
-              ${getPriorityBadge(t.priority)}
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${getPriorityBadge(t.priority)}
+                <button onclick="openEditTaskModal('${t.id}')" title="Editar ou excluir tarefa" class="text-xs px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white transition">✏️</button>
+              </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 mt-2">
               <button onclick="cycleAssignee('${t.id}')" title="Clique para trocar responsável">${getAssigneeBadge(t)}</button>
+              ${isUnassigned ? `<button onclick="claimTask('${t.id}')" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/25 transition">Pegar pra mim</button>` : ''}
               <span class="text-[11px] text-gray-400 bg-white/5 px-2 py-0.5 rounded-md">${t.category}</span>
-              <span class="text-[11px] text-indigo-300/80 bg-indigo-500/10 px-2 py-0.5 rounded-md">↻ ${getFreqLabel(t.freqDays)}</span>
+              <span class="text-[11px] text-indigo-300/80 bg-indigo-500/10 px-2 py-0.5 rounded-md">↻ ${getFreqLabel(t)}</span>
               <span class="text-[11px] ${dueColor}">${dueLabel}</span>
             </div>
             ${t.lastDoneBy ? `<p class="text-[11px] text-gray-500 mt-1.5">Última vez: ${t.lastDoneBy}</p>` : ''}
@@ -604,15 +928,33 @@
       `;
     }
 
+    function setHomeScope(scope) {
+      state.homeScope = scope;
+      const mineBtn = document.getElementById('viewMineBtn');
+      const allBtn = document.getElementById('viewAllBtn');
+      mineBtn.className = `text-xs font-semibold px-3 py-1.5 rounded-lg transition ${scope === 'mine' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
+      allBtn.className = `text-xs font-semibold px-3 py-1.5 rounded-lg transition ${scope === 'all' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
+      renderHoje();
+    }
+
+    function toggleOtherTasks() {
+      state.showOtherTasks = !state.showOtherTasks;
+      document.getElementById('otherMembersList').classList.toggle('hidden', !state.showOtherTasks);
+    }
+
     function renderHoje() {
+      const me = getCurrentMember();
       const prioOrder = { 'Alta': 1, 'Média': 2, 'Baixa': 3 };
       let active = state.tasks.filter(t => !t.completed);
       if (state.busyMode) {
         active = active.filter(t => t.priority === 'Alta' || diffDaysFromToday(t.dueDate) <= 0);
       }
 
-      // A vencer (<= 2 dias)
-      const dueSoon = active
+      const isMineOrOpen = t => t.assigneeId === me.id || t.shared || !t.assigneeId;
+      const visibleTasks = state.homeScope === 'mine' ? active.filter(isMineOrOpen) : active;
+      const otherTasks = state.homeScope === 'mine' ? active.filter(t => t.assigneeId && t.assigneeId !== me.id && !t.shared) : [];
+
+      const dueSoon = visibleTasks
         .filter(t => diffDaysFromToday(t.dueDate) <= 2)
         .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || prioOrder[a.priority] - prioOrder[b.priority]);
 
@@ -621,7 +963,6 @@
         ? dueSoon.slice(0, 6).map(t => taskCardHTML(t, true)).join('')
         : `<p class="text-xs text-gray-400 py-2">Nenhuma tarefa urgente vencendo agora 🎉</p>`;
 
-      // Placar
       const sb = document.getElementById('scoreboard');
       const totalAssigned = state.tasks.filter(t => t.assigneeId).length || 1;
       sb.innerHTML = state.members.map(m => {
@@ -630,7 +971,7 @@
         return `
           <div>
             <div class="flex justify-between text-xs mb-1">
-              <span class="font-semibold" style="color:${m.color}">${m.name}</span>
+              <span class="font-semibold" style="color:${m.color}">${m.name} ${m.id === me.id ? '(você)' : ''}</span>
               <span class="text-gray-400">${count} pendentes</span>
             </div>
             <div class="w-full h-2 rounded-full bg-white/5 overflow-hidden">
@@ -640,10 +981,21 @@
         `;
       }).join('');
 
-      // Lista geral priorizada
-      const sorted = [...active].sort((a, b) => prioOrder[a.priority] - prioOrder[b.priority] || a.dueDate.localeCompare(b.dueDate));
+      const sorted = [...visibleTasks].sort((a, b) => prioOrder[a.priority] - prioOrder[b.priority] || a.dueDate.localeCompare(b.dueDate));
+      document.getElementById('todaySectionTitle').textContent = state.homeScope === 'mine' ? `Tarefas de ${me.name} & Compartilhadas` : 'Todas as Tarefas da Casa';
       document.getElementById('todayListCount').textContent = `${sorted.length} pendentes`;
       document.getElementById('todayTasksList').innerHTML = sorted.slice(0, 12).map(t => taskCardHTML(t, true)).join('');
+
+      const otherSec = document.getElementById('otherMembersSection');
+      if (state.homeScope === 'mine' && otherTasks.length > 0) {
+        otherSec.classList.remove('hidden');
+        document.getElementById('otherMembersCount').textContent = `${otherTasks.length} tarefas`;
+        document.getElementById('otherMembersList').innerHTML = otherTasks
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+          .map(t => taskCardHTML(t, false)).join('');
+      } else {
+        otherSec.classList.add('hidden');
+      }
     }
 
     // CALENDÁRIO
@@ -741,6 +1093,16 @@
       renderAll();
     }
 
+    function claimTask(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      const me = getCurrentMember();
+      if (!t || !me) return;
+      t.assigneeId = me.id;
+      t.shared = false;
+      saveState();
+      renderAll();
+    }
+
     function autoDistributeTasks() {
       const weight = { 'Alta': 3, 'Média': 2, 'Baixa': 1 };
       const loads = {};
@@ -765,18 +1127,25 @@
     function toggleComplete(taskId) {
       const t = state.tasks.find(x => x.id === taskId);
       if (!t) return;
+      const me = getCurrentMember();
+      const todayISO = toISODate(new Date());
 
-      if (t.freqDays && t.freqDays > 0) {
-        const who = state.members.find(m => m.id === t.assigneeId);
-        t.lastDoneBy = `${who ? who.name : 'Alguém'} (${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})`;
-        t.dueDate = addDays(toISODate(new Date()), t.freqDays);
-        // Revezar morador se houver mais de 1
+      const isRecurring = (t.weekdays && t.weekdays.length > 0) || (t.freqDays && t.freqDays > 0);
+      if (isRecurring) {
+        t.lastDoneBy = `${me ? me.name : 'Alguém'} (${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})`;
+        t.dueDate = (t.weekdays && t.weekdays.length > 0)
+          ? getNextWeekdayDate(todayISO, t.weekdays)
+          : addDays(todayISO, t.freqDays);
+
         if (t.assigneeId && state.members.length > 1) {
           const idx = state.members.findIndex(m => m.id === t.assigneeId);
           t.assigneeId = state.members[(idx + 1) % state.members.length].id;
         }
       } else {
         t.completed = !t.completed;
+        if (t.completed && me) {
+          t.lastDoneBy = `${me.name} (${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})`;
+        }
       }
       saveState();
       renderAll();
@@ -797,6 +1166,78 @@
       btn.classList.toggle('bg-amber-500/20', state.busyMode);
       btn.classList.toggle('text-amber-300', state.busyMode);
       renderHoje();
+    }
+
+    // GERENCIAR CÔMODOS (PÓS-SETUP)
+    function openRoomsModal() {
+      renderRoomsManageList();
+      document.getElementById('roomsModal').classList.remove('hidden');
+    }
+
+    function closeRoomsModal() {
+      document.getElementById('roomsModal').classList.add('hidden');
+    }
+
+    function renderRoomsManageList() {
+      const list = document.getElementById('roomsManageList');
+      list.innerHTML = state.rooms.map((room, idx) => {
+        const count = state.tasks.filter(t => t.category === room).length;
+        return `
+          <div class="card rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold text-gray-100">${room}</p>
+              <p class="text-[11px] text-gray-400">${count} tarefa(s) vinculada(s)</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="renameRoom(${idx})" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-gray-300">Renomear</button>
+              <button onclick="deleteRoom(${idx})" class="text-xs px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addNewRoom() {
+      const inp = document.getElementById('newRoomNameInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (!state.rooms.includes(name)) {
+        state.rooms.push(name);
+        saveState();
+        populateSelects();
+        renderRoomsManageList();
+      }
+      inp.value = '';
+    }
+
+    function renameRoom(idx) {
+      const oldName = state.rooms[idx];
+      const newName = prompt(`Novo nome para "${oldName}":`, oldName);
+      if (!newName || !newName.trim() || newName.trim() === oldName) return;
+      const clean = newName.trim();
+      state.rooms[idx] = clean;
+      state.tasks.forEach(t => {
+        if (t.category === oldName) t.category = clean;
+      });
+      saveState();
+      populateSelects();
+      renderRoomsManageList();
+      renderAll();
+    }
+
+    function deleteRoom(idx) {
+      const room = state.rooms[idx];
+      const linked = state.tasks.filter(t => t.category === room).length;
+      const msg = linked > 0
+        ? `Remover o cômodo "${room}"? As ${linked} tarefa(s) dele também serão removidas.`
+        : `Remover o cômodo "${room}"?`;
+      if (!confirm(msg)) return;
+      state.rooms.splice(idx, 1);
+      state.tasks = state.tasks.filter(t => t.category !== room);
+      saveState();
+      populateSelects();
+      renderRoomsManageList();
+      renderAll();
     }
 
     // COMPRAS
@@ -850,6 +1291,18 @@
       renderShopping();
     }
 
+    function saveCurrentToFrequent() {
+      const name = document.getElementById('shopName').value.trim();
+      if (!name) return;
+      const qty = document.getElementById('shopQty').value.trim() || '1';
+      const cat = document.getElementById('shopCat').value;
+      if (!state.frequentItems.some(f => f.name.toLowerCase() === name.toLowerCase())) {
+        state.frequentItems.push({ name, qty, cat });
+        saveState();
+        renderShopping();
+      }
+    }
+
     function quickAddFrequent(idx) {
       const f = state.frequentItems[idx];
       state.shopping.unshift({ id: 's_' + Date.now(), name: f.name, qty: f.qty, cat: f.cat, checked: false });
@@ -870,7 +1323,7 @@
       renderShopping();
     }
 
-    // NAVEGAÇÃO & MODAIS
+    // NAVEGAÇÃO & MODAIS (CRIAR / EDITAR / EXCLUIR)
     function switchTab(tab) {
       ['hoje', 'calendario', 'rotina', 'compras'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -882,9 +1335,72 @@
       });
     }
 
+    function resetWeekdayButtons(selected = []) {
+      document.querySelectorAll('.wd-btn').forEach(btn => {
+        const day = Number(btn.dataset.day);
+        const active = selected.includes(day);
+        btn.classList.toggle('bg-indigo-600', active);
+        btn.classList.toggle('border-indigo-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-gray-400', !active);
+      });
+    }
+
+    function toggleWeekdayBtn(btn) {
+      const active = !btn.classList.contains('bg-indigo-600');
+      btn.classList.toggle('bg-indigo-600', active);
+      btn.classList.toggle('border-indigo-500', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('text-gray-400', !active);
+    }
+
+    function toggleFreqOptions() {
+      const val = document.getElementById('taskFreq').value;
+      document.getElementById('customDaysWrap').classList.toggle('hidden', val !== 'custom');
+      document.getElementById('weekdaysWrap').classList.toggle('hidden', val !== 'weekdays');
+    }
+
     function openTaskModal(presetDate) {
+      document.getElementById('editingTaskId').value = '';
+      document.getElementById('taskModalHeading').textContent = 'Nova Tarefa';
+      document.getElementById('deleteTaskBtn').classList.add('hidden');
       document.getElementById('taskTitle').value = '';
+      document.getElementById('taskCategory').value = state.rooms[0] || 'Cozinha';
+      document.getElementById('taskPriority').value = 'Média';
+      document.getElementById('taskFreq').value = '7';
       document.getElementById('taskDueDate').value = presetDate || toISODate(new Date());
+      document.getElementById('taskAssignee').value = currentMemberId || '';
+      resetWeekdayButtons([]);
+      toggleFreqOptions();
+      document.getElementById('taskModal').classList.remove('hidden');
+    }
+
+    function openEditTaskModal(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+
+      document.getElementById('editingTaskId').value = t.id;
+      document.getElementById('taskModalHeading').textContent = 'Editar Tarefa';
+      document.getElementById('deleteTaskBtn').classList.remove('hidden');
+      document.getElementById('taskTitle').value = t.title;
+      document.getElementById('taskCategory').value = t.category;
+      document.getElementById('taskPriority').value = t.priority;
+      document.getElementById('taskDueDate').value = t.dueDate;
+      document.getElementById('taskAssignee').value = t.shared ? 'shared' : (t.assigneeId || '');
+
+      if (t.weekdays && t.weekdays.length > 0) {
+        document.getElementById('taskFreq').value = 'weekdays';
+        resetWeekdayButtons(t.weekdays);
+      } else if ([0, 1, 3, 7, 15, 30].includes(t.freqDays)) {
+        document.getElementById('taskFreq').value = String(t.freqDays);
+        resetWeekdayButtons([]);
+      } else {
+        document.getElementById('taskFreq').value = 'custom';
+        document.getElementById('taskCustomDays').value = t.freqDays || 5;
+        resetWeekdayButtons([]);
+      }
+
+      toggleFreqOptions();
       document.getElementById('taskModal').classList.remove('hidden');
     }
 
@@ -892,37 +1408,71 @@
       document.getElementById('taskModal').classList.add('hidden');
     }
 
-    function toggleCustomDays() {
-      const isCustom = document.getElementById('taskFreq').value === 'custom';
-      document.getElementById('customDaysWrap').classList.toggle('hidden', !isCustom);
-    }
-
-    function saveNewTask() {
+    function saveTaskForm() {
       const title = document.getElementById('taskTitle').value.trim();
       if (!title) return;
+
+      const editId = document.getElementById('editingTaskId').value;
       const category = document.getElementById('taskCategory').value;
       const priority = document.getElementById('taskPriority').value;
       const freqSel = document.getElementById('taskFreq').value;
-      const freqDays = freqSel === 'custom' ? Number(document.getElementById('taskCustomDays').value || 1) : Number(freqSel);
       const dueDate = document.getElementById('taskDueDate').value || toISODate(new Date());
       const ass = document.getElementById('taskAssignee').value;
 
-      state.tasks.unshift({
-        id: 't_' + Date.now(),
-        title,
-        category,
-        priority,
-        freqDays,
-        dueDate,
-        assigneeId: ass && ass !== 'shared' ? ass : null,
-        shared: ass === 'shared',
-        completed: false,
-        lastDoneBy: null
-      });
+      let freqDays = 0;
+      let weekdays = [];
+      if (freqSel === 'custom') {
+        freqDays = Number(document.getElementById('taskCustomDays').value || 1);
+      } else if (freqSel === 'weekdays') {
+        weekdays = [...document.querySelectorAll('.wd-btn.bg-indigo-600')].map(b => Number(b.dataset.day));
+      } else {
+        freqDays = Number(freqSel);
+      }
+
+      if (editId) {
+        const t = state.tasks.find(x => x.id === editId);
+        if (t) {
+          t.title = title;
+          t.category = category;
+          t.priority = priority;
+          t.freqDays = freqDays;
+          t.weekdays = weekdays;
+          t.dueDate = dueDate;
+          t.assigneeId = ass && ass !== 'shared' ? ass : null;
+          t.shared = ass === 'shared';
+        }
+      } else {
+        state.tasks.unshift({
+          id: 't_' + Date.now(),
+          title,
+          category,
+          priority,
+          freqDays,
+          weekdays,
+          dueDate,
+          assigneeId: ass && ass !== 'shared' ? ass : null,
+          shared: ass === 'shared',
+          completed: false,
+          lastDoneBy: null
+        });
+      }
+
       saveState();
       closeTaskModal();
       populateSelects();
       renderAll();
+    }
+
+    function deleteEditingTask() {
+      const editId = document.getElementById('editingTaskId').value;
+      if (!editId) return;
+      if (confirm('Excluir esta tarefa da rotina?')) {
+        state.tasks = state.tasks.filter(x => x.id !== editId);
+        saveState();
+        closeTaskModal();
+        populateSelects();
+        renderAll();
+      }
     }
 
     function openSettingsModal() { document.getElementById('settingsModal').classList.remove('hidden'); }
@@ -936,9 +1486,34 @@
       a.click();
     }
 
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.house && Array.isArray(parsed.tasks)) {
+            state = { ...state, ...parsed };
+            saveState();
+            closeSettingsModal();
+            initApp();
+          } else {
+            alert('Arquivo de backup inválido.');
+          }
+        } catch (err) {
+          alert('Erro ao ler o arquivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function resetAllData() {
       if (confirm('Tem certeza que deseja apagar os dados e reconfigurar a casa?')) {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('nossa_casa_v2');
+        localStorage.removeItem('nossa_casa_v1');
+        localStorage.removeItem(DEVICE_USER_KEY);
         location.reload();
       }
     }
