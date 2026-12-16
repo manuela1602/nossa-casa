@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#12141A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Nossa Casa.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #12141A; color: #F3F4F6; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #12141A; }
+    ::-webkit-scrollbar-thumb { background: #2A2F3D; border-radius: 99px; }
+    .card { background-color: #1A1D26; border: 1px solid #2A2F3D; }
+    .card-hover:hover { border-color: #3D4559; }
+    .input-dark { background-color: #12141A; border: 1px solid #2A2F3D; color: #F3F4F6; }
+    .input-dark:focus { outline: none; border-color: #818CF8; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- ONBOARDING / SETUP -->
+  <div id="onboardingView" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-lg card rounded-3xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xl">🏠</div>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight">Nossa Casa.</h1>
+          <p class="text-xs text-gray-400">Configure seu lar em menos de 1 minuto</p>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Nome da Casa</label>
+          <input id="setupHouseName" type="text" value="Nosso Apê" placeholder="Ex: Nosso Apê, Casa 42..." class="w-full input-dark rounded-xl px-4 py-3 text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="card rounded-xl p-3.5 flex items-center justify-between cursor-pointer">
+            <span class="text-sm font-medium">🐶 Tem Pet?</span>
+            <input id="setupHasPet" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+          <label class="card rounded-xl p-3.5 flex items-center justify-between cursor-pointer">
+            <span class="text-sm font-medium">🪴 Tem Plantas?</span>
+            <input id="setupHasPlants" type="checkbox" class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-gray-400">Moradores</label>
+            <select id="setupMemberCount" onchange="renderSetupMembers()" class="input-dark rounded-lg px-2.5 py-1 text-xs">
+              <option value="1">1 pessoa</option>
+              <option value="2" selected>2 pessoas</option>
+              <option value="3">3 pessoas</option>
+              <option value="4">4 pessoas</option>
+            </select>
+          </div>
+          <div id="setupMembersList" class="space-y-2.5"></div>
+        </div>
+
+        <button onclick="finishOnboarding()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 rounded-xl transition shadow-lg shadow-indigo-600/20">
+          Criar Casa e Gerar Pré-lista
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="hidden max-w-3xl mx-auto px-4 pt-5">
+    <!-- TOP HEADER -->
+    <header class="flex items-center justify-between mb-5">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🏠</span>
+          <h1 id="headerHouseName" class="text-xl font-bold tracking-tight">Nossa Casa.</h1>
+          <span id="headerCode" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-gray-400 border border-white/10"></span>
+        </div>
+        <p id="headerDate" class="text-xs text-gray-400 mt-0.5"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openTaskModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+          <span>+</span> Tarefa
+        </button>
+        <button onclick="openSettingsModal()" title="Configurações" class="card p-2 rounded-xl text-gray-400 hover:text-white transition">⚙️</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: HOJE & A VENCER -->
+    <section id="tab-hoje" class="space-y-5">
+      <!-- Banner A Vencer -->
+      <div class="card rounded-2xl p-4 border-l-4 border-l-amber-500">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-base">⏳</span>
+            <h2 class="text-sm font-bold text-amber-400 uppercase tracking-wider">A Vencer & Atrasadas</h2>
+          </div>
+          <span id="dueSoonCount" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300">0</span>
+        </div>
+        <div id="dueSoonList" class="space-y-2"></div>
+      </div>
+
+      <!-- Placar do Casal / Moradores -->
+      <div class="card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400">Equilíbrio da Casa</h2>
+          <button id="busyModeBtn" onclick="toggleBusyMode()" class="text-xs px-2.5 py-1 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 transition">
+            ⚡ Modo Dia Corrido: OFF
+          </button>
+        </div>
+        <div id="scoreboard" class="space-y-3"></div>
+      </div>
+
+      <!-- Tarefas de Hoje / Próximas -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-gray-200">Prioridades do Dia</h2>
+          <span id="todayListCount" class="text-xs text-gray-400"></span>
+        </div>
+        <div id="todayTasksList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CALENDÁRIO -->
+    <section id="tab-calendario" class="hidden space-y-4">
+      <div class="card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-4">
+          <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-white/5 text-gray-400">◀</button>
+          <h2 id="calendarMonthLabel" class="text-base font-bold capitalize"></h2>
+          <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-white/5 text-gray-400">▶</button>
+        </div>
+        <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-gray-500 mb-2">
+          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div class="card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="selectedDayTitle" class="text-sm font-bold text-gray-200">Tarefas do dia</h3>
+          <button onclick="openTaskModal(state.selectedDate)" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">+ Adicionar neste dia</button>
+        </div>
+        <div id="selectedDayTasks" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ROTINA DA CASA -->
+    <section id="tab-rotina" class="hidden space-y-4">
+      <div class="card rounded-2xl p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <input id="searchTask" oninput="renderRoutine()" type="text" placeholder="Buscar tarefa ou cômodo..." class="flex-1 min-w-[180px] input-dark rounded-xl px-3 py-2 text-xs" />
+          <button onclick="autoDistributeTasks()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold px-3 py-2 rounded-xl transition">
+            ⚖️ Distribuir "A definir"
+          </button>
+        </div>
+        <div class="flex gap-2 overflow-x-auto pb-1">
+          <select id="filterMember" onchange="renderRoutine()" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="all">Todos moradores</option>
+          </select>
+          <select id="filterCategory" onchange="renderRoutine()" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="all">Todos cômodos</option>
+          </select>
+          <select id="filterPriority" onchange="renderRoutine()" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="all">Todas prioridades</option>
+            <option value="Alta">Alta</option>
+            <option value="Média">Média</option>
+            <option value="Baixa">Baixa</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="routineList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 4: LISTA DE COMPRAS -->
+    <section id="tab-compras" class="hidden space-y-4">
+      <div class="card rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-gray-200">Adicionar Item</h2>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="shopName" type="text" placeholder="Ex: Carne moída, Pepsi Black..." class="flex-1 input-dark rounded-xl px-3.5 py-2.5 text-sm" onkeydown="if(event.key==='Enter') addShoppingItem()" />
+          <div class="flex gap-2">
+            <input id="shopQty" type="text" value="1" placeholder="Qtd" class="w-20 input-dark rounded-xl px-3 py-2.5 text-sm text-center" />
+            <select id="shopCat" class="input-dark rounded-xl px-3 py-2.5 text-xs">
+              <option value="Açougue">Açougue</option>
+              <option value="Hortifruti">Hortifruti</option>
+              <option value="Mercearia">Mercearia</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Limpeza">Limpeza</option>
+              <option value="Pet">Pet</option>
+            </select>
+            <button onclick="addShoppingItem()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 rounded-xl text-sm">+</button>
+          </div>
+        </div>
+
+        <!-- Itens Frequentes -->
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2">⚡ Frequentes (1 clique para adicionar)</p>
+          <div id="frequentChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-1">
+        <span id="shoppingStats" class="text-xs text-gray-400"></span>
+        <button onclick="clearCheckedShopping()" class="text-xs text-rose-400 hover:text-rose-300 font-medium">Limpar comprados</button>
+      </div>
+
+      <div id="shoppingList" class="space-y-4"></div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 bg-[#1A1D26]/95 backdrop-blur-md border-t border-[#2A2F3D] z-40">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 py-2">
+      <button onclick="switchTab('hoje')" data-tab="hoje" class="nav-btn flex flex-col items-center gap-1 py-1 text-indigo-400">
+        <span class="text-lg">🔥</span>
+        <span class="text-[11px] font-semibold">Hoje</span>
+      </button>
+      <button onclick="switchTab('calendario')" data-tab="calendario" class="nav-btn flex flex-col items-center gap-1 py-1 text-gray-400">
+        <span class="text-lg">📅</span>
+        <span class="text-[11px] font-medium">Calendário</span>
+      </button>
+      <button onclick="switchTab('rotina')" data-tab="rotina" class="nav-btn flex flex-col items-center gap-1 py-1 text-gray-400">
+        <span class="text-lg">📋</span>
+        <span class="text-[11px] font-medium">Rotina</span>
+      </button>
+      <button onclick="switchTab('compras')" data-tab="compras" class="nav-btn flex flex-col items-center gap-1 py-1 text-gray-400">
+        <span class="text-lg">🛒</span>
+        <span class="text-[11px] font-medium">Compras</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL NOVA/EDITAR TAREFA -->
+  <div id="taskModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md card rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Nova Tarefa</h3>
+        <button onclick="closeTaskModal()" class="text-gray-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Descrição da tarefa</label>
+          <input id="taskTitle" type="text" placeholder="Ex: Lavar varanda, Trocar filtro..." class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Cômodo / Categoria</label>
+            <select id="taskCategory" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs">
+              <option value="Cozinha">Cozinha</option>
+              <option value="Pet">Pet</option>
+              <option value="Banheiro">Banheiro</option>
+              <option value="Quarto">Quarto</option>
+              <option value="Sala & Varanda">Sala & Varanda</option>
+              <option value="Lavanderia">Lavanderia</option>
+              <option value="Plantas">Plantas</option>
+              <option value="Limpeza Pesada">Limpeza Pesada</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Prioridade</label>
+            <select id="taskPriority" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs">
+              <option value="Alta">Alta</option>
+              <option value="Média" selected>Média</option>
+              <option value="Baixa">Baixa</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Recorrência</label>
+            <select id="taskFreq" onchange="toggleCustomDays()" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs">
+              <option value="1">Diária (1 dia)</option>
+              <option value="7" selected>Semanal (7 dias)</option>
+              <option value="15">Quinzenal (15 dias)</option>
+              <option value="30">Mensal (30 dias)</option>
+              <option value="custom">A cada X dias...</option>
+              <option value="0">Única (não repete)</option>
+            </select>
+          </div>
+          <div id="customDaysWrap" class="hidden">
+            <label class="block text-xs text-gray-400 mb-1">Intervalo (dias)</label>
+            <input id="taskCustomDays" type="number" min="1" value="20" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <div id="dueDateWrap">
+            <label class="block text-xs text-gray-400 mb-1">Vencimento</label>
+            <input id="taskDueDate" type="date" class="w-full input-dark rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Responsável</label>
+          <select id="taskAssignee" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs"></select>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeTaskModal()" class="flex-1 py-2.5 rounded-xl border border-white/10 text-xs font-semibold text-gray-300">Cancelar</button>
+        <button onclick="saveNewTask()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Salvar Tarefa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURAÇÕES -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md card rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Configurações da Casa</h3>
+        <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-gray-400">Os dados ficam salvos no seu navegador. Você pode exportar um backup JSON ou reconfigurar a casa.</p>
+      <div class="space-y-2">
+        <button onclick="exportBackup()" class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between">
+          <span>📥 Exportar backup (.json)</span>
+          <span class="text-gray-400">→</span>
+        </button>
+        <button onclick="resetAllData()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold text-left flex items-center justify-between">
+          <span>🗑️ Resetar casa e refazer setup</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nossa_casa_v1';
+    const PALETTE = ['#818CF8', '#34D399', '#FBBF24', '#F472B6', '#38BDF8', '#A78BFA'];
+
+    let state = {
+      house: null,
+      members: [],
+      tasks: [],
+      shopping: [],
+      frequentItems: [
+        { name: 'Peito de frango', qty: '1 kg', cat: 'Açougue' },
+        { name: 'Carne moída', qty: '1 kg', cat: 'Açougue' },
+        { name: 'Batata doce', qty: '1 kg', cat: 'Hortifruti' },
+        { name: 'Feijão carioca', qty: '1 pct', cat: 'Mercearia' },
+        { name: 'Pepsi Black 350ml', qty: '1 pack', cat: 'Bebidas' },
+        { name: 'Tapete higiênico', qty: '1 pct', cat: 'Pet' },
+        { name: 'Detergente', qty: '2 un', cat: 'Limpeza' },
+        { name: 'Papel toalha', qty: '1 pct', cat: 'Limpeza' }
+      ],
+      busyMode: false,
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      selectedDate: toISODate(new Date())
+    };
+
+    function toISODate(d) {
+      const tz = d.getTimezoneOffset() * 60000;
+      return new Date(d - tz).toISOString().split('T')[0];
+    }
+
+    function addDays(isoStr, days) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + Number(days));
+      return toISODate(dt);
+    }
+
+    function diffDaysFromToday(isoStr) {
+      const today = toISODate(new Date());
+      const t1 = new Date(today + 'T00:00:00');
+      const t2 = new Date(isoStr + 'T00:00:00');
+      return Math.round((t2 - t1) / 86400000);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          state = { ...state, ...JSON.parse(raw) };
+        } catch (e) {}
+      }
+    }
+
+    // ONBOARDING
+    function renderSetupMembers() {
+      const count = Number(document.getElementById('setupMemberCount').value);
+      const container = document.getElementById('setupMembersList');
+      const defaults = ['Manu', 'André', 'Morador 3', 'Morador 4'];
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        container.innerHTML += `
+          <div class="flex items-center gap-2">
+            <input type="color" id="memberColor_${i}" value="${PALETTE[i % PALETTE.length]}" class="w-10 h-10 rounded-xl bg-transparent border border-white/10 cursor-pointer" />
+            <input type="text" id="memberName_${i}" value="${defaults[i] || ''}" placeholder="Nome do morador ${i+1}" class="flex-1 input-dark rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+        `;
+      }
+    }
+
+    function buildPresetTasks(hasPet, hasPlants) {
+      const today = toISODate(new Date());
+      const base = [
+        // Cozinha
+        { title: 'Lavar louça e secar pia', cat: 'Cozinha', prio: 'Alta', freq: 1, offset: 0 },
+        { title: 'Tirar lixo orgânico e reciclável', cat: 'Cozinha', prio: 'Alta', freq: 2, offset: 0 },
+        { title: 'Limpar fogão e bancada', cat: 'Cozinha', prio: 'Média', freq: 3, offset: 1 },
+        { title: 'Limpar geladeira por dentro', cat: 'Cozinha', prio: 'Baixa', freq: 15, offset: 6 },
+        { title: 'Limpar micro-ondas e airfryer', cat: 'Cozinha', prio: 'Média', freq: 7, offset: 3 },
+        { title: 'Organizar despensa e conferir validades', cat: 'Cozinha', prio: 'Baixa', freq: 15, offset: 8 },
+        // Banheiro
+        { title: 'Lavar vaso sanitário e pia', cat: 'Banheiro', prio: 'Alta', freq: 7, offset: 1 },
+        { title: 'Lavar box e azulejos', cat: 'Banheiro', prio: 'Média', freq: 15, offset: 4 },
+        { title: 'Trocar toalhas de banho e rosto', cat: 'Banheiro', prio: 'Média', freq: 7, offset: 2 },
+        { title: 'Repor papel higiênico e sabonete', cat: 'Banheiro', prio: 'Baixa', freq: 7, offset: 2 },
+        // Quarto
+        { title: 'Trocar roupa de cama e fronhas', cat: 'Quarto', prio: 'Média', freq: 7, offset: 2 },
+        { title: 'Aspirar e passar pano no quarto', cat: 'Quarto', prio: 'Média', freq: 7, offset: 3 },
+        { title: 'Organizar guarda-roupa e gavetas', cat: 'Quarto', prio: 'Baixa', freq: 30, offset: 12 },
+        // Sala & Varanda
+        { title: 'Varrer / aspirar sala', cat: 'Sala & Varanda', prio: 'Média', freq: 3, offset: 1 },
+        { title: 'Passar pano no piso da sala', cat: 'Sala & Varanda', prio: 'Média', freq: 7, offset: 3 },
+        { title: 'Tirar pó dos móveis e TV', cat: 'Sala & Varanda', prio: 'Baixa', freq: 7, offset: 4 },
+        { title: 'Lavar varanda (a cada 20 dias)', cat: 'Sala & Varanda', prio: 'Média', freq: 20, offset: 5 },
+        // Lavanderia
+        { title: 'Lavar roupas do dia a dia', cat: 'Lavanderia', prio: 'Alta', freq: 3, offset: 0 },
+        { title: 'Lavar roupas de cama e toalhas', cat: 'Lavanderia', prio: 'Média', freq: 7, offset: 2 },
+        { title: 'Dobrar e guardar roupas secas', cat: 'Lavanderia', prio: 'Média', freq: 3, offset: 1 },
+        { title: 'Limpar filtro da máquina de lavar', cat: 'Lavanderia', prio: 'Baixa', freq: 30, offset: 14 },
+        // Limpeza Pesada
+        { title: 'Limpar vidros e janelas', cat: 'Limpeza Pesada', prio: 'Baixa', freq: 30, offset: 15 },
+        { title: 'Limpar filtro do ar-condicionado / ventilador', cat: 'Limpeza Pesada', prio: 'Baixa', freq: 30, offset: 18 }
+      ];
+
+      if (hasPet) {
+        base.push(
+          { title: 'Trocar água fresca da cachorra', cat: 'Pet', prio: 'Alta', freq: 1, offset: 0 },
+          { title: 'Colocar ração (manhã e noite)', cat: 'Pet', prio: 'Alta', freq: 1, offset: 0 },
+          { title: 'Trocar tapete higiênico / recolher necessidades', cat: 'Pet', prio: 'Alta', freq: 1, offset: 0 },
+          { title: 'Passeio diário com a cachorra', cat: 'Pet', prio: 'Alta', freq: 1, offset: 0 },
+          { title: 'Lavar comedouro e bebedouro', cat: 'Pet', prio: 'Média', freq: 3, offset: 1 },
+          { title: 'Lavar caminha e mantas do pet', cat: 'Pet', prio: 'Média', freq: 15, offset: 5 }
+        );
+      }
+
+      if (hasPlants) {
+        base.push(
+          { title: 'Regar plantas', cat: 'Plantas', prio: 'Média', freq: 3, offset: 1 },
+          { title: 'Podar folhas secas e adubar', cat: 'Plantas', prio: 'Baixa', freq: 15, offset: 7 }
+        );
+      }
+
+      return base.map((t, idx) => ({
+        id: 't_' + Date.now() + '_' + idx,
+        title: t.title,
+        category: t.cat,
+        priority: t.prio,
+        freqDays: t.freq,
+        dueDate: addDays(today, t.offset),
+        assigneeId: null,
+        shared: false,
+        completed: false,
+        lastDoneBy: null
+      }));
+    }
+
+    function finishOnboarding() {
+      const houseName = document.getElementById('setupHouseName').value.trim() || 'Nossa Casa';
+      const hasPet = document.getElementById('setupHasPet').checked;
+      const hasPlants = document.getElementById('setupHasPlants').checked;
+      const count = Number(document.getElementById('setupMemberCount').value);
+
+      const members = [];
+      for (let i = 0; i < count; i++) {
+        const name = document.getElementById(`memberName_${i}`).value.trim() || `Pessoa ${i+1}`;
+        const color = document.getElementById(`memberColor_${i}`).value;
+        members.push({ id: 'm_' + i, name, color });
+      }
+
+      state.house = {
+        name: houseName,
+        code: 'CASA-' + Math.floor(1000 + Math.random() * 9000),
+        hasPet,
+        hasPlants
+      };
+      state.members = members;
+      state.tasks = buildPresetTasks(hasPet, hasPlants);
+      state.shopping = [
+        { id: 's_1', name: 'Músculo / Carne moída', qty: '1 kg', cat: 'Açougue', checked: false },
+        { id: 's_2', name: 'Batata doce', qty: '1,5 kg', cat: 'Hortifruti', checked: false },
+        { id: 's_3', name: 'Pepsi Black 350ml', qty: '1 pack', cat: 'Bebidas', checked: false }
+      ];
+
+      saveState();
+      initApp();
+    }
+
+    // RENDERING
+    function initApp() {
+      if (!state.house) {
+        document.getElementById('onboardingView').classList.remove('hidden');
+        document.getElementById('mainApp').classList.add('hidden');
+        document.getElementById('bottomNav').classList.add('hidden');
+        renderSetupMembers();
+        return;
+      }
+
+      document.getElementById('onboardingView').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+
+      document.getElementById('headerHouseName').textContent = state.house.name;
+      document.getElementById('headerCode').textContent = state.house.code;
+      document.getElementById('headerDate').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+      populateSelects();
+      renderAll();
+    }
+
+    function populateSelects() {
+      const fMem = document.getElementById('filterMember');
+      const tAss = document.getElementById('taskAssignee');
+      fMem.innerHTML = `<option value="all">Todos moradores</option><option value="unassigned">A definir</option><option value="shared">Todos juntos</option>`;
+      tAss.innerHTML = `<option value="">A definir</option><option value="shared">Todos juntos</option>`;
+
+      state.members.forEach(m => {
+        fMem.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+        tAss.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+      });
+
+      const cats = [...new Set(state.tasks.map(t => t.category))];
+      const fCat = document.getElementById('filterCategory');
+      fCat.innerHTML = `<option value="all">Todos cômodos</option>`;
+      cats.forEach(c => fCat.innerHTML += `<option value="${c}">${c}</option>`);
+    }
+
+    function renderAll() {
+      renderHoje();
+      renderCalendar();
+      renderRoutine();
+      renderShopping();
+    }
+
+    function getAssigneeBadge(task) {
+      if (task.shared) {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/20">👥 Todos</span>`;
+      }
+      const m = state.members.find(x => x.id === task.assigneeId);
+      if (m) {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-md" style="background:${m.color}22; color:${m.color}; border: 1px solid ${m.color}44;">
+          <span class="w-1.5 h-1.5 rounded-full" style="background:${m.color}"></span>${m.name}
+        </span>`;
+      }
+      return `<span class="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/5 text-gray-400 border border-white/10">A definir</span>`;
+    }
+
+    function getPriorityBadge(prio) {
+      const map = {
+        'Alta': 'bg-rose-500/15 text-rose-300 border-rose-500/25',
+        'Média': 'bg-amber-500/15 text-amber-300 border-amber-500/25',
+        'Baixa': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
+      };
+      return `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${map[prio] || map['Média']}">${prio}</span>`;
+    }
+
+    function getFreqLabel(days) {
+      if (!days || days === 0) return 'Única';
+      if (days === 1) return 'Diária';
+      if (days === 7) return 'Semanal';
+      if (days === 15) return 'Quinzenal';
+      if (days === 30) return 'Mensal';
+      return `A cada ${days} dias`;
+    }
+
+    function taskCardHTML(t, showPostpone = true) {
+      const diff = diffDaysFromToday(t.dueDate);
+      let dueLabel = `Vence em ${diff}d`;
+      let dueColor = 'text-gray-400';
+      if (diff < 0) { dueLabel = `Atrasada (${Math.abs(diff)}d)`; dueColor = 'text-rose-400 font-semibold'; }
+      else if (diff === 0) { dueLabel = 'Vence hoje'; dueColor = 'text-amber-400 font-semibold'; }
+      else if (diff === 1) { dueLabel = 'Amanhã'; dueColor = 'text-amber-300'; }
+
+      return `
+        <div class="card card-hover rounded-2xl p-3.5 flex items-start gap-3 transition ${t.completed ? 'opacity-50' : ''}">
+          <button onclick="toggleComplete('${t.id}')" class="mt-0.5 w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition ${t.completed ? 'bg-emerald-500 border-emerald-500 text-black font-bold' : 'border-gray-500 hover:border-indigo-400'}">
+            ${t.completed ? '✓' : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm font-semibold leading-snug ${t.completed ? 'line-through text-gray-500' : 'text-gray-100'}">${t.title}</p>
+              ${getPriorityBadge(t.priority)}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <button onclick="cycleAssignee('${t.id}')" title="Clique para trocar responsável">${getAssigneeBadge(t)}</button>
+              <span class="text-[11px] text-gray-400 bg-white/5 px-2 py-0.5 rounded-md">${t.category}</span>
+              <span class="text-[11px] text-indigo-300/80 bg-indigo-500/10 px-2 py-0.5 rounded-md">↻ ${getFreqLabel(t.freqDays)}</span>
+              <span class="text-[11px] ${dueColor}">${dueLabel}</span>
+            </div>
+            ${t.lastDoneBy ? `<p class="text-[11px] text-gray-500 mt-1.5">Última vez: ${t.lastDoneBy}</p>` : ''}
+          </div>
+          ${showPostpone && !t.completed ? `
+            <button onclick="postponeTask('${t.id}')" title="Adiar 1 dia" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 shrink-0">+1d</button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderHoje() {
+      const prioOrder = { 'Alta': 1, 'Média': 2, 'Baixa': 3 };
+      let active = state.tasks.filter(t => !t.completed);
+      if (state.busyMode) {
+        active = active.filter(t => t.priority === 'Alta' || diffDaysFromToday(t.dueDate) <= 0);
+      }
+
+      // A vencer (<= 2 dias)
+      const dueSoon = active
+        .filter(t => diffDaysFromToday(t.dueDate) <= 2)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || prioOrder[a.priority] - prioOrder[b.priority]);
+
+      document.getElementById('dueSoonCount').textContent = dueSoon.length;
+      document.getElementById('dueSoonList').innerHTML = dueSoon.length
+        ? dueSoon.slice(0, 6).map(t => taskCardHTML(t, true)).join('')
+        : `<p class="text-xs text-gray-400 py-2">Nenhuma tarefa urgente vencendo agora 🎉</p>`;
+
+      // Placar
+      const sb = document.getElementById('scoreboard');
+      const totalAssigned = state.tasks.filter(t => t.assigneeId).length || 1;
+      sb.innerHTML = state.members.map(m => {
+        const count = state.tasks.filter(t => t.assigneeId === m.id && !t.completed).length;
+        const pct = Math.min(100, Math.round((count / totalAssigned) * 100));
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold" style="color:${m.color}">${m.name}</span>
+              <span class="text-gray-400">${count} pendentes</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${m.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Lista geral priorizada
+      const sorted = [...active].sort((a, b) => prioOrder[a.priority] - prioOrder[b.priority] || a.dueDate.localeCompare(b.dueDate));
+      document.getElementById('todayListCount').textContent = `${sorted.length} pendentes`;
+      document.getElementById('todayTasksList').innerHTML = sorted.slice(0, 12).map(t => taskCardHTML(t, true)).join('');
+    }
+
+    // CALENDÁRIO
+    function changeMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const label = new Date(state.calYear, state.calMonth, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('calendarMonthLabel').textContent = label;
+
+      const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.innerHTML += `<div class="h-12"></div>`;
+      }
+
+      const todayISO = toISODate(new Date());
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayTasks = state.tasks.filter(t => t.dueDate === iso && !t.completed);
+        const isSelected = iso === state.selectedDate;
+        const isToday = iso === todayISO;
+
+        const dots = dayTasks.slice(0, 4).map(t => {
+          const m = state.members.find(x => x.id === t.assigneeId);
+          const col = m ? m.color : (t.shared ? '#C084FC' : '#6B7280');
+          return `<span class="w-1.5 h-1.5 rounded-full" style="background:${col}"></span>`;
+        }).join('');
+
+        grid.innerHTML += `
+          <button onclick="selectCalDay('${iso}')" class="h-12 rounded-xl flex flex-col items-center justify-center gap-1 border transition ${isSelected ? 'bg-indigo-600/25 border-indigo-500 text-white' : isToday ? 'border-amber-500/50 bg-white/5' : 'border-transparent hover:bg-white/5'}">
+            <span class="text-xs font-semibold">${d}</span>
+            <div class="flex gap-0.5 h-1.5">${dots}</div>
+          </button>
+        `;
+      }
+
+      const [sy, sm, sd] = state.selectedDate.split('-');
+      document.getElementById('selectedDayTitle').textContent = `Tarefas em ${sd}/${sm}/${sy}`;
+      const list = state.tasks.filter(t => t.dueDate === state.selectedDate);
+      document.getElementById('selectedDayTasks').innerHTML = list.length
+        ? list.map(t => taskCardHTML(t, false)).join('')
+        : `<p class="text-xs text-gray-400 py-2">Nenhuma tarefa agendada para esta data.</p>`;
+    }
+
+    function selectCalDay(iso) {
+      state.selectedDate = iso;
+      renderCalendar();
+    }
+
+    // ROTINA
+    function renderRoutine() {
+      const q = document.getElementById('searchTask').value.toLowerCase();
+      const fMem = document.getElementById('filterMember').value;
+      const fCat = document.getElementById('filterCategory').value;
+      const fPrio = document.getElementById('filterPriority').value;
+
+      const filtered = state.tasks.filter(t => {
+        if (q && !t.title.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q)) return false;
+        if (fCat !== 'all' && t.category !== fCat) return false;
+        if (fPrio !== 'all' && t.priority !== fPrio) return false;
+        if (fMem === 'unassigned' && (t.assigneeId || t.shared)) return false;
+        if (fMem === 'shared' && !t.shared) return false;
+        if (fMem !== 'all' && fMem !== 'unassigned' && fMem !== 'shared' && t.assigneeId !== fMem) return false;
+        return true;
+      });
+
+      document.getElementById('routineList').innerHTML = filtered.length
+        ? filtered.map(t => taskCardHTML(t, true)).join('')
+        : `<p class="text-xs text-gray-400 text-center py-6">Nenhuma tarefa encontrada com esses filtros.</p>`;
+    }
+
+    // AÇÕES DE TAREFAS
+    function cycleAssignee(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const options = [...state.members.map(m => m.id), 'shared', null];
+      const current = t.shared ? 'shared' : t.assigneeId;
+      const next = options[(options.indexOf(current) + 1) % options.length];
+      if (next === 'shared') {
+        t.shared = true;
+        t.assigneeId = null;
+      } else {
+        t.shared = false;
+        t.assigneeId = next;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function autoDistributeTasks() {
+      const weight = { 'Alta': 3, 'Média': 2, 'Baixa': 1 };
+      const loads = {};
+      state.members.forEach(m => loads[m.id] = 0);
+      state.tasks.forEach(t => {
+        if (t.assigneeId && loads[t.assigneeId] !== undefined) {
+          loads[t.assigneeId] += weight[t.priority] || 1;
+        }
+      });
+
+      state.tasks.forEach(t => {
+        if (!t.assigneeId && !t.shared) {
+          const lightest = state.members.reduce((a, b) => loads[a.id] <= loads[b.id] ? a : b);
+          t.assigneeId = lightest.id;
+          loads[lightest.id] += weight[t.priority] || 1;
+        }
+      });
+      saveState();
+      renderAll();
+    }
+
+    function toggleComplete(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+
+      if (t.freqDays && t.freqDays > 0) {
+        const who = state.members.find(m => m.id === t.assigneeId);
+        t.lastDoneBy = `${who ? who.name : 'Alguém'} (${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})`;
+        t.dueDate = addDays(toISODate(new Date()), t.freqDays);
+        // Revezar morador se houver mais de 1
+        if (t.assigneeId && state.members.length > 1) {
+          const idx = state.members.findIndex(m => m.id === t.assigneeId);
+          t.assigneeId = state.members[(idx + 1) % state.members.length].id;
+        }
+      } else {
+        t.completed = !t.completed;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function postponeTask(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.dueDate = addDays(t.dueDate, 1);
+      saveState();
+      renderAll();
+    }
+
+    function toggleBusyMode() {
+      state.busyMode = !state.busyMode;
+      const btn = document.getElementById('busyModeBtn');
+      btn.textContent = `⚡ Modo Dia Corrido: ${state.busyMode ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('bg-amber-500/20', state.busyMode);
+      btn.classList.toggle('text-amber-300', state.busyMode);
+      renderHoje();
+    }
+
+    // COMPRAS
+    function renderShopping() {
+      const chips = document.getElementById('frequentChips');
+      chips.innerHTML = state.frequentItems.map((f, idx) => `
+        <button onclick="quickAddFrequent(${idx})" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-indigo-500/20 hover:text-indigo-300 border border-white/10 transition">
+          + ${f.name}
+        </button>
+      `).join('');
+
+      const pending = state.shopping.filter(i => !i.checked).length;
+      document.getElementById('shoppingStats').textContent = `${pending} itens pendentes de ${state.shopping.length}`;
+
+      const cats = [...new Set(state.shopping.map(i => i.cat))];
+      const container = document.getElementById('shoppingList');
+      if (!state.shopping.length) {
+        container.innerHTML = `<p class="text-xs text-gray-400 text-center py-6">Sua lista de compras está vazia.</p>`;
+        return;
+      }
+
+      container.innerHTML = cats.map(c => {
+        const items = state.shopping.filter(i => i.cat === c);
+        return `
+          <div class="card rounded-2xl p-3.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2.5">${c}</h3>
+            <div class="space-y-2">
+              ${items.map(item => `
+                <div onclick="toggleShopItem('${item.id}')" class="flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 cursor-pointer ${item.checked ? 'opacity-45' : ''}">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] ${item.checked ? 'bg-emerald-500 border-emerald-500 text-black font-bold' : 'border-gray-500'}">${item.checked ? '✓' : ''}</span>
+                    <span class="text-sm ${item.checked ? 'line-through text-gray-500' : 'text-gray-200'}">${item.name}</span>
+                  </div>
+                  <span class="text-xs text-gray-400 font-mono bg-white/5 px-2 py-0.5 rounded">${item.qty}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addShoppingItem() {
+      const name = document.getElementById('shopName').value.trim();
+      if (!name) return;
+      const qty = document.getElementById('shopQty').value.trim() || '1';
+      const cat = document.getElementById('shopCat').value;
+      state.shopping.unshift({ id: 's_' + Date.now(), name, qty, cat, checked: false });
+      document.getElementById('shopName').value = '';
+      saveState();
+      renderShopping();
+    }
+
+    function quickAddFrequent(idx) {
+      const f = state.frequentItems[idx];
+      state.shopping.unshift({ id: 's_' + Date.now(), name: f.name, qty: f.qty, cat: f.cat, checked: false });
+      saveState();
+      renderShopping();
+    }
+
+    function toggleShopItem(id) {
+      const it = state.shopping.find(x => x.id === id);
+      if (it) it.checked = !it.checked;
+      saveState();
+      renderShopping();
+    }
+
+    function clearCheckedShopping() {
+      state.shopping = state.shopping.filter(x => !x.checked);
+      saveState();
+      renderShopping();
+    }
+
+    // NAVEGAÇÃO & MODAIS
+    function switchTab(tab) {
+      ['hoje', 'calendario', 'rotina', 'compras'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-indigo-400', active);
+        btn.classList.toggle('text-gray-400', !active);
+      });
+    }
+
+    function openTaskModal(presetDate) {
+      document.getElementById('taskTitle').value = '';
+      document.getElementById('taskDueDate').value = presetDate || toISODate(new Date());
+      document.getElementById('taskModal').classList.remove('hidden');
+    }
+
+    function closeTaskModal() {
+      document.getElementById('taskModal').classList.add('hidden');
+    }
+
+    function toggleCustomDays() {
+      const isCustom = document.getElementById('taskFreq').value === 'custom';
+      document.getElementById('customDaysWrap').classList.toggle('hidden', !isCustom);
+    }
+
+    function saveNewTask() {
+      const title = document.getElementById('taskTitle').value.trim();
+      if (!title) return;
+      const category = document.getElementById('taskCategory').value;
+      const priority = document.getElementById('taskPriority').value;
+      const freqSel = document.getElementById('taskFreq').value;
+      const freqDays = freqSel === 'custom' ? Number(document.getElementById('taskCustomDays').value || 1) : Number(freqSel);
+      const dueDate = document.getElementById('taskDueDate').value || toISODate(new Date());
+      const ass = document.getElementById('taskAssignee').value;
+
+      state.tasks.unshift({
+        id: 't_' + Date.now(),
+        title,
+        category,
+        priority,
+        freqDays,
+        dueDate,
+        assigneeId: ass && ass !== 'shared' ? ass : null,
+        shared: ass === 'shared',
+        completed: false,
+        lastDoneBy: null
+      });
+      saveState();
+      closeTaskModal();
+      populateSelects();
+      renderAll();
+    }
+
+    function openSettingsModal() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nossa-casa-backup-${toISODate(new Date())}.json`;
+      a.click();
+    }
+
+    function resetAllData() {
+      if (confirm('Tem certeza que deseja apagar os dados e reconfigurar a casa?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    }
+
+    loadState();
+    initApp();
+  </script>
+</body>
+</html>
