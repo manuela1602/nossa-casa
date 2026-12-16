@@ -40,13 +40,11 @@
         </div>
       </div>
 
-      <!-- MODO: CRIAR OU ENTRAR -->
       <div class="grid grid-cols-2 gap-2 bg-[#12141A] p-1 rounded-xl border border-[#2A2F3D] mb-5">
         <button type="button" id="modeCreateBtn" onclick="setSetupMode('create')" class="py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Criar Nova Casa</button>
         <button type="button" id="modeJoinBtn" onclick="setSetupMode('join')" class="py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition">Entrar com Código</button>
       </div>
 
-      <!-- FORM ENTRAR POR CÓDIGO -->
       <div id="joinHouseForm" class="hidden space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Código da Casa</label>
@@ -57,7 +55,6 @@
         </button>
       </div>
 
-      <!-- FORM CRIAR NOVA CASA -->
       <div id="createHouseForm" class="space-y-5">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Nome da Casa</label>
@@ -171,14 +168,30 @@
         </div>
         <p id="headerDate" class="text-xs text-gray-400 mt-0.5"></p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="notifHeaderBtn" onclick="handleNotificationButton()" title="Ativar ou testar notificações" class="card p-2 rounded-xl text-xs text-gray-300 hover:text-white transition">🔔</button>
         <button onclick="pullFromCloud(true)" title="Sincronizar agora" class="card p-2 rounded-xl text-xs text-gray-300 hover:text-white transition">↻</button>
-        <button onclick="openTaskModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+        <button onclick="openTaskModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1">
           <span>+</span> Tarefa
         </button>
         <button onclick="openSettingsModal()" title="Configurações" class="card p-2 rounded-xl text-gray-400 hover:text-white transition">⚙️</button>
       </div>
     </header>
+
+    <!-- BANNER DE PERMISSÃO DE NOTIFICAÇÃO -->
+    <div id="notifPromptBanner" class="hidden mb-4 card rounded-2xl p-3.5 border-l-4 border-l-indigo-500 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg">🔔</span>
+        <div>
+          <p class="text-xs font-bold text-gray-100">Receber lembretes das tarefas?</p>
+          <p class="text-[11px] text-gray-400">Ative para receber avisos quando tarefas vencerem hoje ou atrasarem.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="requestBrowserNotifications()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Ativar</button>
+        <button onclick="dismissNotifBanner()" class="text-gray-400 hover:text-white text-xs px-1.5">✕</button>
+      </div>
+    </div>
 
     <!-- TAB 1: HOJE & A VENCER -->
     <section id="tab-hoje" class="space-y-5">
@@ -465,6 +478,10 @@
       </div>
 
       <div class="space-y-2">
+        <button onclick="requestBrowserNotifications(true)" class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-semibold text-left flex items-center justify-between">
+          <span id="settingsNotifStatusLabel">🔔 Ativar / Testar notificações no aparelho</span>
+          <span>→</span>
+        </button>
         <button onclick="closeSettingsModal(); openRoomsModal();" class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between">
           <span>🚪 Gerenciar cômodos e espaços</span>
           <span class="text-gray-400">→</span>
@@ -492,11 +509,14 @@
 
     const DEVICE_HOUSE_ID_KEY = 'nossa_casa_sb_house_id';
     const DEVICE_USER_KEY = 'nossa_casa_sb_user_id';
+    const LAST_NOTIF_AT_KEY = 'nossa_casa_last_notif_ts';
+    const DISMISS_NOTIF_BANNER_KEY = 'nossa_casa_dismiss_notif_banner';
     const PALETTE = ['#818CF8', '#34D399', '#FBBF24', '#F472B6', '#38BDF8', '#A78BFA'];
     const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
     let setupExtraRooms = [];
     let realtimeChannel = null;
+    let notifInterval = null;
 
     let state = {
       house: null,
@@ -523,6 +543,124 @@
     };
 
     let currentMemberId = null;
+
+    // NOTIFICAÇÕES DO NAVEGADOR
+    function supportsNotifications() {
+      return typeof window !== 'undefined' && 'Notification' in window;
+    }
+
+    function updateNotificationUI() {
+      const banner = document.getElementById('notifPromptBanner');
+      const headerBtn = document.getElementById('notifHeaderBtn');
+      const settingsLabel = document.getElementById('settingsNotifStatusLabel');
+
+      if (!supportsNotifications()) {
+        banner.classList.add('hidden');
+        headerBtn.classList.add('hidden');
+        return;
+      }
+
+      const perm = Notification.permission;
+      if (perm === 'granted') {
+        banner.classList.add('hidden');
+        headerBtn.textContent = '🔔';
+        headerBtn.classList.add('border-emerald-500/40', 'text-emerald-300');
+        if (settingsLabel) settingsLabel.textContent = '🔔 Notificações ativas (enviar teste)';
+      } else if (perm === 'denied') {
+        banner.classList.add('hidden');
+        headerBtn.textContent = '🔕';
+        if (settingsLabel) settingsLabel.textContent = '🔕 Bloqueadas nas configurações do navegador';
+      } else {
+        headerBtn.textContent = '🔔';
+        const dismissed = localStorage.getItem(DISMISS_NOTIF_BANNER_KEY) === '1';
+        banner.classList.toggle('hidden', dismissed);
+        if (settingsLabel) settingsLabel.textContent = '🔔 Ativar notificações no aparelho';
+      }
+    }
+
+    function dismissNotifBanner() {
+      localStorage.setItem(DISMISS_NOTIF_BANNER_KEY, '1');
+      document.getElementById('notifPromptBanner').classList.add('hidden');
+    }
+
+    function sendNativeNotification(title, body) {
+      if (!supportsNotifications() || Notification.permission !== 'granted') return;
+      try {
+        const n = new Notification(title, {
+          body,
+          tag: 'nossa-casa-alert',
+          renotify: true
+        });
+        n.onclick = () => {
+          window.focus();
+          n.close();
+        };
+      } catch (e) {
+        console.warn('Falha ao exibir notificação:', e);
+      }
+    }
+
+    async function requestBrowserNotifications(sendTest = false) {
+      if (!supportsNotifications()) {
+        return alert('Este navegador não suporta notificações. No iPhone, adicione o site à Tela de Início pelo Safari primeiro.');
+      }
+      if (Notification.permission === 'denied') {
+        return alert('As notificações estão bloqueadas para este site nas configurações do navegador.');
+      }
+      const perm = await Notification.requestPermission();
+      updateNotificationUI();
+      if (perm === 'granted') {
+        if (sendTest) {
+          sendNativeNotification('Nossa Casa 🏠', 'Notificações ativadas! Você receberá lembretes das tarefas vencendo.');
+        } else {
+          checkDueTaskNotifications(true);
+        }
+      }
+    }
+
+    function handleNotificationButton() {
+      if (!supportsNotifications()) return;
+      if (Notification.permission === 'granted') {
+        checkDueTaskNotifications(true, true);
+      } else {
+        requestBrowserNotifications(true);
+      }
+    }
+
+    function checkDueTaskNotifications(force = false, showEmptyToast = false) {
+      if (!supportsNotifications() || Notification.permission !== 'granted') return;
+      const me = getCurrentMember();
+      if (!me) return;
+
+      const lastTs = Number(localStorage.getItem(LAST_NOTIF_AT_KEY) || 0);
+      const fourHours = 4 * 60 * 60 * 1000;
+      if (!force && Date.now() - lastTs < fourHours) return;
+
+      const myUrgent = state.tasks.filter(t =>
+        !t.completed &&
+        (t.assigneeId === me.id || t.shared) &&
+        diffDaysFromToday(t.dueDate) <= 0
+      );
+
+      if (myUrgent.length > 0) {
+        localStorage.setItem(LAST_NOTIF_AT_KEY, String(Date.now()));
+        const overdue = myUrgent.filter(t => diffDaysFromToday(t.dueDate) < 0).length;
+        const firstTitle = myUrgent[0].title;
+        const summary = overdue > 0
+          ? `${myUrgent.length} tarefa(s) para hoje (${overdue} atrasada). Ex: ${firstTitle}`
+          : `${myUrgent.length} tarefa(s) vencendo hoje. Ex: ${firstTitle}`;
+        sendNativeNotification(`Nossa Casa • ${me.name}`, summary);
+      } else if (showEmptyToast) {
+        sendNativeNotification(`Nossa Casa • ${me.name}`, 'Tudo em dia por aqui! Nenhuma tarefa atrasada ou vencendo hoje 🎉');
+      }
+    }
+
+    function startNotificationLoop() {
+      if (notifInterval) clearInterval(notifInterval);
+      notifInterval = setInterval(() => {
+        checkDueTaskNotifications(false);
+      }, 30 * 60 * 1000);
+    }
 
     function setSyncBadge(show) {
       document.getElementById('syncStatus').classList.toggle('hidden', !show);
@@ -630,11 +768,14 @@
       }
       realtimeChannel = sbClient
         .channel('house_' + houseId)
-        .on('postgres_changes', { event: '*', schema: 'public', filter: `casa_id=eq.${houseId}` }, () => {
+        .on('postgres_changes', { event: '*', schema: 'public', filter: `casa_id=eq.${houseId}` }, payload => {
           pullFromCloud(false).then(() => {
             if (state.house && currentMemberId) {
               populateSelects();
               renderAll();
+              if (document.hidden && payload.table === 'tarefas' && payload.new?.titulo) {
+                sendNativeNotification('Nossa Casa • Atualização', `Tarefa atualizada: ${payload.new.titulo}`);
+              }
             }
           });
         })
@@ -1027,6 +1168,9 @@
 
       populateSelects();
       renderAll();
+      updateNotificationUI();
+      checkDueTaskNotifications(false);
+      startNotificationLoop();
     }
 
     function populateSelects() {
@@ -1659,6 +1803,7 @@
 
     function openSettingsModal() {
       document.getElementById('settingsHouseCode').textContent = state.house?.code || '---';
+      updateNotificationUI();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
