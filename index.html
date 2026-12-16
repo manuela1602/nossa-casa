@@ -545,6 +545,7 @@
 
     let currentMemberId = null;
 
+    // NOTIFICAÇÕES DO NAVEGADOR
     function supportsNotifications() {
       return typeof window !== 'undefined' && 'Notification' in window;
     }
@@ -700,6 +701,7 @@
       return state.members.find(m => m.id === currentMemberId) || state.members[0] || null;
     }
 
+    // SUPABASE SYNC
     async function pullFromCloud(showIndicator = false) {
       const houseId = localStorage.getItem(DEVICE_HOUSE_ID_KEY);
       if (!houseId) return false;
@@ -851,6 +853,7 @@
       setSyncBadge(false);
     }
 
+    // ONBOARDING & JOIN
     function setSetupMode(mode) {
       const isCreate = mode === 'create';
       document.getElementById('modeCreateBtn').className = `py-2 rounded-lg text-xs font-semibold transition ${isCreate ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
@@ -1104,6 +1107,7 @@
       initApp();
     }
 
+    // PROFILE PICKER
     function openProfileSwitcher() {
       document.getElementById('onboardingView').classList.add('hidden');
       document.getElementById('mainApp').classList.add('hidden');
@@ -1496,6 +1500,7 @@
       renderHoje();
     }
 
+    // ROOMS MODAL
     function openRoomsModal() {
       renderRoomsManageList();
       document.getElementById('roomsModal').classList.remove('hidden');
@@ -1567,11 +1572,17 @@
       for (const t of linkedTasks) await deleteTaskCloud(t.id);
     }
 
+    // SHOPPING
     function renderShopping() {
       document.getElementById('frequentChips').innerHTML = state.frequentItems.map((f, idx) => `
-        <button onclick="quickAddFrequent(${idx})" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-indigo-500/20 hover:text-indigo-300 border border-white/10 transition">
-          + ${f.name}
-        </button>
+        <div class="inline-flex items-center rounded-lg bg-white/5 border border-white/10 overflow-hidden">
+          <button onclick="quickAddFrequent(${idx})" class="text-xs px-2.5 py-1 hover:bg-indigo-500/20 hover:text-indigo-300 transition">
+            + ${f.name}
+          </button>
+          <button onclick="removeFrequentItem(${idx})" title="Remover dos frequentes" class="text-[10px] px-1.5 py-1 text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
+            ✕
+          </button>
+        </div>
       `).join('');
 
       const pending = state.shopping.filter(i => !i.checked).length;
@@ -1591,12 +1602,17 @@
             <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2.5">${c}</h3>
             <div class="space-y-2">
               ${items.map(item => `
-                <div onclick="toggleShopItem('${item.id}')" class="flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 cursor-pointer ${item.checked ? 'opacity-45' : ''}">
-                  <div class="flex items-center gap-2.5">
-                    <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] ${item.checked ? 'bg-emerald-500 border-emerald-500 text-black font-bold' : 'border-gray-500'}">${item.checked ? '✓' : ''}</span>
-                    <span class="text-sm ${item.checked ? 'line-through text-gray-500' : 'text-gray-200'}">${item.name}</span>
+                <div class="flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 gap-2 ${item.checked ? 'opacity-45' : ''}">
+                  <div onclick="toggleShopItem('${item.id}')" class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+                    <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${item.checked ? 'bg-emerald-500 border-emerald-500 text-black font-bold' : 'border-gray-500'}">${item.checked ? '✓' : ''}</span>
+                    <span class="text-sm truncate ${item.checked ? 'line-through text-gray-500' : 'text-gray-200'}">${item.name}</span>
                   </div>
-                  <span class="text-xs text-gray-400 font-mono bg-white/5 px-2 py-0.5 rounded">${item.qty}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-xs text-gray-400 font-mono bg-white/5 px-2 py-0.5 rounded">${item.qty}</span>
+                    <button onclick="deleteShoppingItem('${item.id}')" title="Excluir item" class="text-xs px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 transition">
+                      🗑️
+                    </button>
+                  </div>
                 </div>
               `).join('')}
             </div>
@@ -1629,6 +1645,12 @@
       }
     }
 
+    async function removeFrequentItem(idx) {
+      state.frequentItems.splice(idx, 1);
+      renderShopping();
+      await syncHouseMeta();
+    }
+
     async function quickAddFrequent(idx) {
       const f = state.frequentItems[idx];
       const item = { id: 'tmp_' + Date.now(), name: f.name, qty: f.qty, cat: f.cat, checked: false };
@@ -1645,6 +1667,14 @@
       await updateShopCloud(it);
     }
 
+    async function deleteShoppingItem(id) {
+      state.shopping = state.shopping.filter(x => x.id !== id);
+      renderShopping();
+      if (!String(id).startsWith('tmp_')) {
+        await deleteShopCloud(id);
+      }
+    }
+
     async function clearCheckedShopping() {
       const checkedItems = state.shopping.filter(x => x.checked);
       state.shopping = state.shopping.filter(x => !x.checked);
@@ -1652,6 +1682,7 @@
       for (const it of checkedItems) await deleteShopCloud(it.id);
     }
 
+    // NAVIGATION & TASK MODAL
     function switchTab(tab) {
       ['hoje', 'calendario', 'rotina', 'compras'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
