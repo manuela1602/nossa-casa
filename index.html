@@ -4,12 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#12141A" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Nossa Casa.</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -25,43 +23,24 @@
 </head>
 <body class="min-h-screen pb-24">
 
-  <!-- LOADING TOAST -->
-  <div id="syncStatus" class="hidden fixed top-3 right-3 z-50 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/30 backdrop-blur-md">
-    ☁️ Sincronizando...
-  </div>
-
-  <!-- ONBOARDING / JOIN HOUSE -->
+  <!-- ONBOARDING / SETUP -->
   <div id="onboardingView" class="hidden min-h-screen flex items-center justify-center p-4 py-8">
     <div class="w-full max-w-lg card rounded-3xl p-6 sm:p-8 shadow-2xl">
-      <div class="flex items-center gap-3 mb-5">
+      <div class="flex items-center gap-3 mb-6">
         <div class="w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xl">🏠</div>
         <div>
           <h1 class="text-2xl font-bold tracking-tight">Nossa Casa.</h1>
-          <p class="text-xs text-gray-400">Crie seu lar ou entre com o código da casa</p>
+          <p class="text-xs text-gray-400">Personalize os cômodos e moradores do seu lar</p>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-[#12141A] p-1 rounded-xl border border-[#2A2F3D] mb-5">
-        <button type="button" id="modeCreateBtn" onclick="setSetupMode('create')" class="py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Criar Nova Casa</button>
-        <button type="button" id="modeJoinBtn" onclick="setSetupMode('join')" class="py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition">Entrar com Código</button>
-      </div>
-
-      <div id="joinHouseForm" class="hidden space-y-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Código da Casa</label>
-          <input id="joinHouseCodeInput" type="text" placeholder="Ex: CASA-4821" class="w-full input-dark rounded-xl px-4 py-3 text-sm uppercase font-mono" />
-        </div>
-        <button type="button" onclick="joinHouseByCode()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 rounded-xl transition">
-          Buscar Casa e Escolher Morador
-        </button>
-      </div>
-
-      <div id="createHouseForm" class="space-y-5">
+      <div class="space-y-5">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Nome da Casa</label>
           <input id="setupHouseName" type="text" value="Nosso Apê" placeholder="Ex: Nosso Apê, Casa 42..." class="w-full input-dark rounded-xl px-4 py-3 text-sm" />
         </div>
 
+        <!-- CÔMODOS E ESPAÇOS -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <label class="text-xs font-semibold uppercase tracking-wider text-gray-400">Cômodos da Casa</label>
@@ -108,6 +87,7 @@
             </label>
           </div>
 
+          <!-- Cômodo personalizado no setup -->
           <div class="flex gap-2">
             <input id="setupCustomRoomInput" type="text" placeholder="Outro espaço (ex: Escritório, Quintal...)" class="flex-1 input-dark rounded-xl px-3 py-2 text-xs" onkeydown="if(event.key==='Enter'){event.preventDefault(); addSetupCustomRoom();}" />
             <button type="button" onclick="addSetupCustomRoom()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200">+ Espaço</button>
@@ -115,6 +95,7 @@
           <div id="setupRoomsChips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
+        <!-- PET E PLANTAS -->
         <div class="grid grid-cols-2 gap-3">
           <label class="card rounded-xl p-3.5 flex items-center justify-between cursor-pointer">
             <span class="text-sm font-medium">🐶 Tem Pet?</span>
@@ -126,6 +107,7 @@
           </label>
         </div>
 
+        <!-- MORADORES -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <label class="text-xs font-semibold uppercase tracking-wider text-gray-400">Moradores</label>
@@ -146,7 +128,7 @@
     </div>
   </div>
 
-  <!-- WHO AM I PICKER -->
+  <!-- WHO AM I PICKER (DEVICE PROFILE) -->
   <div id="profilePickerView" class="hidden min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md card rounded-3xl p-6 sm:p-8 text-center space-y-6 shadow-2xl">
       <div>
@@ -160,6 +142,7 @@
 
   <!-- MAIN APP -->
   <div id="mainApp" class="hidden max-w-3xl mx-auto px-4 pt-5">
+    <!-- TOP HEADER -->
     <header class="flex items-center justify-between gap-2 mb-5">
       <div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -169,32 +152,15 @@
         </div>
         <p id="headerDate" class="text-xs text-gray-400 mt-0.5"></p>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="notifHeaderBtn" onclick="handleNotificationButton()" title="Ativar ou testar notificações" class="card p-2 rounded-xl text-xs text-gray-300 hover:text-white transition">🔔</button>
-        <button onclick="pullFromCloud(true)" title="Sincronizar agora" class="card p-2 rounded-xl text-xs text-gray-300 hover:text-white transition">↻</button>
-        <button onclick="openTaskModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1">
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openTaskModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
           <span>+</span> Tarefa
         </button>
         <button onclick="openSettingsModal()" title="Configurações" class="card p-2 rounded-xl text-gray-400 hover:text-white transition">⚙️</button>
       </div>
     </header>
 
-    <!-- BANNER DE PERMISSÃO DE NOTIFICAÇÃO -->
-    <div id="notifPromptBanner" class="hidden mb-4 card rounded-2xl p-3.5 border-l-4 border-l-indigo-500 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="text-lg">🔔</span>
-        <div>
-          <p class="text-xs font-bold text-gray-100">Receber lembretes das tarefas?</p>
-          <p class="text-[11px] text-gray-400">Ative para receber avisos quando tarefas vencerem hoje ou atrasarem.</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="requestBrowserNotifications()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Ativar</button>
-        <button onclick="dismissNotifBanner()" class="text-gray-400 hover:text-white text-xs px-1.5">✕</button>
-      </div>
-    </div>
-
-    <!-- TAB 1: HOJE & A VENCER -->
+    <!-- TAB 1: HOJE & A VENCER (PAINEL PERSONALIZADO) -->
     <section id="tab-hoje" class="space-y-5">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div>
@@ -207,6 +173,7 @@
         </div>
       </div>
 
+      <!-- Banner A Vencer -->
       <div class="card rounded-2xl p-4 border-l-4 border-l-amber-500">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
@@ -218,6 +185,7 @@
         <div id="dueSoonList" class="space-y-2"></div>
       </div>
 
+      <!-- Placar do Casal / Moradores -->
       <div class="card rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400">Equilíbrio da Casa</h2>
@@ -228,6 +196,7 @@
         <div id="scoreboard" class="space-y-3"></div>
       </div>
 
+      <!-- Tarefas Prioritárias -->
       <div>
         <div class="flex items-center justify-between mb-3">
           <h2 id="todaySectionTitle" class="text-sm font-bold text-gray-200">Minhas Próximas Tarefas</h2>
@@ -236,6 +205,7 @@
         <div id="todayTasksList" class="space-y-2.5"></div>
       </div>
 
+      <!-- Tarefas do Outro Morador -->
       <div id="otherMembersSection" class="hidden pt-1">
         <button onclick="toggleOtherTasks()" class="w-full card rounded-2xl px-4 py-3 flex items-center justify-between text-left hover:border-white/20 transition">
           <div class="flex items-center gap-2">
@@ -469,20 +439,8 @@
         <h3 class="text-lg font-bold">Configurações da Casa</h3>
         <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white">✕</button>
       </div>
-
-      <div class="card rounded-xl p-3.5 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] uppercase tracking-wider text-gray-400">Código para convidar morador</p>
-          <p id="settingsHouseCode" class="text-base font-mono font-bold text-indigo-300 mt-0.5"></p>
-        </div>
-        <button onclick="copyHouseCode()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600/20 text-indigo-300 border border-indigo-500/30">Copiar</button>
-      </div>
-
+      <p class="text-xs text-gray-400">Gerencie cômodos, troque o morador ativo ou faça backup dos seus dados.</p>
       <div class="space-y-2">
-        <button onclick="requestBrowserNotifications(true)" class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-semibold text-left flex items-center justify-between">
-          <span id="settingsNotifStatusLabel">🔔 Ativar / Testar notificações no aparelho</span>
-          <span>→</span>
-        </button>
         <button onclick="closeSettingsModal(); openRoomsModal();" class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between">
           <span>🚪 Gerenciar cômodos e espaços</span>
           <span class="text-gray-400">→</span>
@@ -495,8 +453,13 @@
           <span>📥 Exportar backup (.json)</span>
           <span class="text-gray-400">→</span>
         </button>
-        <button onclick="leaveDeviceHouse()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold text-left flex items-center justify-between">
-          <span>↩️ Desvincular aparelho / Trocar de casa</span>
+        <label class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between cursor-pointer">
+          <span>📤 Importar backup (.json)</span>
+          <span class="text-gray-400">→</span>
+          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+        </label>
+        <button onclick="resetAllData()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold text-left flex items-center justify-between">
+          <span>🗑️ Resetar casa e refazer setup</span>
           <span>→</span>
         </button>
       </div>
@@ -504,20 +467,12 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://kdmkoykwfzedcnrslzih.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkbWtveWt3ZnplZGNucnNsemloIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNjEzMzMsImV4cCI6MjExMjkzNzMzM30.kolzIJNgGGpww0qVNFc_WzvY1AH6Omhvrk8xtrlv4yc';
-    const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const DEVICE_HOUSE_ID_KEY = 'nossa_casa_sb_house_id';
-    const DEVICE_USER_KEY = 'nossa_casa_sb_user_id';
-    const LAST_NOTIF_AT_KEY = 'nossa_casa_last_notif_ts';
-    const DISMISS_NOTIF_BANNER_KEY = 'nossa_casa_dismiss_notif_banner';
+    const STORAGE_KEY = 'nossa_casa_v3';
+    const DEVICE_USER_KEY = 'nossa_casa_device_user';
     const PALETTE = ['#818CF8', '#34D399', '#FBBF24', '#F472B6', '#38BDF8', '#A78BFA'];
     const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
     let setupExtraRooms = [];
-    let realtimeChannel = null;
-    let notifInterval = null;
 
     let state = {
       house: null,
@@ -544,127 +499,6 @@
     };
 
     let currentMemberId = null;
-
-    function supportsNotifications() {
-      return typeof window !== 'undefined' && 'Notification' in window;
-    }
-
-    function updateNotificationUI() {
-      const banner = document.getElementById('notifPromptBanner');
-      const headerBtn = document.getElementById('notifHeaderBtn');
-      const settingsLabel = document.getElementById('settingsNotifStatusLabel');
-
-      if (!supportsNotifications()) {
-        banner.classList.add('hidden');
-        headerBtn.classList.add('hidden');
-        return;
-      }
-
-      const perm = Notification.permission;
-      if (perm === 'granted') {
-        banner.classList.add('hidden');
-        headerBtn.textContent = '🔔';
-        headerBtn.classList.add('border-emerald-500/40', 'text-emerald-300');
-        if (settingsLabel) settingsLabel.textContent = '🔔 Notificações ativas (enviar teste)';
-      } else if (perm === 'denied') {
-        banner.classList.add('hidden');
-        headerBtn.textContent = '🔕';
-        if (settingsLabel) settingsLabel.textContent = '🔕 Bloqueadas nas configurações do navegador';
-      } else {
-        headerBtn.textContent = '🔔';
-        const dismissed = localStorage.getItem(DISMISS_NOTIF_BANNER_KEY) === '1';
-        banner.classList.toggle('hidden', dismissed);
-        if (settingsLabel) settingsLabel.textContent = '🔔 Ativar notificações no aparelho';
-      }
-    }
-
-    function dismissNotifBanner() {
-      localStorage.setItem(DISMISS_NOTIF_BANNER_KEY, '1');
-      document.getElementById('notifPromptBanner').classList.add('hidden');
-    }
-
-    function sendNativeNotification(title, body) {
-      if (!supportsNotifications() || Notification.permission !== 'granted') return;
-      try {
-        const n = new Notification(title, {
-          body,
-          tag: 'nossa-casa-alert',
-          renotify: true
-        });
-        n.onclick = () => {
-          window.focus();
-          n.close();
-        };
-      } catch (e) {
-        console.warn('Falha ao exibir notificação:', e);
-      }
-    }
-
-    async function requestBrowserNotifications(sendTest = false) {
-      if (!supportsNotifications()) {
-        return alert('Este navegador não suporta notificações. No iPhone, adicione o site à Tela de Início pelo Safari primeiro.');
-      }
-      if (Notification.permission === 'denied') {
-        return alert('As notificações estão bloqueadas para este site nas configurações do navegador.');
-      }
-      const perm = await Notification.requestPermission();
-      updateNotificationUI();
-      if (perm === 'granted') {
-        if (sendTest) {
-          sendNativeNotification('Nossa Casa 🏠', 'Notificações ativadas! Você receberá lembretes das tarefas vencendo.');
-        } else {
-          checkDueTaskNotifications(true);
-        }
-      }
-    }
-
-    function handleNotificationButton() {
-      if (!supportsNotifications()) return;
-      if (Notification.permission === 'granted') {
-        checkDueTaskNotifications(true, true);
-      } else {
-        requestBrowserNotifications(true);
-      }
-    }
-
-    function checkDueTaskNotifications(force = false, showEmptyToast = false) {
-      if (!supportsNotifications() || Notification.permission !== 'granted') return;
-      const me = getCurrentMember();
-      if (!me) return;
-
-      const lastTs = Number(localStorage.getItem(LAST_NOTIF_AT_KEY) || 0);
-      const fourHours = 4 * 60 * 60 * 1000;
-      if (!force && Date.now() - lastTs < fourHours) return;
-
-      const myUrgent = state.tasks.filter(t =>
-        !t.completed &&
-        (t.assigneeId === me.id || t.shared) &&
-        diffDaysFromToday(t.dueDate) <= 0
-      );
-
-      if (myUrgent.length > 0) {
-        localStorage.setItem(LAST_NOTIF_AT_KEY, String(Date.now()));
-        const overdue = myUrgent.filter(t => diffDaysFromToday(t.dueDate) < 0).length;
-        const firstTitle = myUrgent[0].title;
-        const summary = overdue > 0
-          ? `${myUrgent.length} tarefa(s) para hoje (${overdue} atrasada). Ex: ${firstTitle}`
-          : `${myUrgent.length} tarefa(s) vencendo hoje. Ex: ${firstTitle}`;
-        sendNativeNotification(`Nossa Casa • ${me.name}`, summary);
-      } else if (showEmptyToast) {
-        sendNativeNotification(`Nossa Casa • ${me.name}`, 'Tudo em dia por aqui! Nenhuma tarefa atrasada ou vencendo hoje 🎉');
-      }
-    }
-
-    function startNotificationLoop() {
-      if (notifInterval) clearInterval(notifInterval);
-      notifInterval = setInterval(() => {
-        checkDueTaskNotifications(false);
-      }, 30 * 60 * 1000);
-    }
-
-    function setSyncBadge(show) {
-      document.getElementById('syncStatus').classList.toggle('hidden', !show);
-    }
 
     function toISODate(d) {
       const tz = d.getTimezoneOffset() * 60000;
@@ -696,188 +530,28 @@
       return Math.round((t2 - t1) / 86400000);
     }
 
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nossa_casa_v2') || localStorage.getItem('nossa_casa_v1');
+      if (raw) {
+        try {
+          state = { ...state, ...JSON.parse(raw) };
+          if (!state.rooms || !state.rooms.length) {
+            state.rooms = [...new Set(state.tasks.map(t => t.category))];
+          }
+        } catch (e) {}
+      }
+      currentMemberId = localStorage.getItem(DEVICE_USER_KEY);
+    }
+
     function getCurrentMember() {
       return state.members.find(m => m.id === currentMemberId) || state.members[0] || null;
     }
 
-    async function pullFromCloud(showIndicator = false) {
-      const houseId = localStorage.getItem(DEVICE_HOUSE_ID_KEY);
-      if (!houseId) return false;
-
-      if (showIndicator) setSyncBadge(true);
-      try {
-        const [{ data: houseRow, error: hErr }, { data: memRows }, { data: taskRows }, { data: shopRows }] = await Promise.all([
-          sbClient.from('casas').select('*').eq('id', houseId).single(),
-          sbClient.from('moradores').select('*').eq('casa_id', houseId),
-          sbClient.from('tarefas').select('*').eq('casa_id', houseId),
-          sbClient.from('itens_compras').select('*').eq('casa_id', houseId)
-        ]);
-
-        if (hErr || !houseRow) {
-          localStorage.removeItem(DEVICE_HOUSE_ID_KEY);
-          return false;
-        }
-
-        state.house = {
-          id: houseRow.id,
-          name: houseRow.nome,
-          code: houseRow.codigo,
-          hasPet: houseRow.tem_pet,
-          hasPlants: houseRow.tem_plantas
-        };
-        state.rooms = Array.isArray(houseRow.comodos) && houseRow.comodos.length ? houseRow.comodos : ['Cozinha', 'Sala', 'Quarto', 'Banheiro'];
-        if (Array.isArray(houseRow.itens_frequentes) && houseRow.itens_frequentes.length) {
-          state.frequentItems = houseRow.itens_frequentes;
-        }
-        state.members = (memRows || []).map(m => ({ id: m.id, name: m.nome, color: m.cor }));
-        state.tasks = (taskRows || []).map(t => ({
-          id: t.id,
-          title: t.titulo,
-          category: t.categoria,
-          priority: t.prioridade || 'Média',
-          freqDays: t.freq_dias ?? 7,
-          weekdays: Array.isArray(t.dias_semana) ? t.dias_semana : [],
-          dueDate: t.data_vencimento,
-          assigneeId: t.morador_id || null,
-          shared: !!t.compartilhada,
-          completed: !!t.concluida,
-          lastDoneBy: t.ultima_vez || null
-        }));
-        state.shopping = (shopRows || []).map(s => ({
-          id: s.id,
-          name: s.nome,
-          qty: s.quantidade || '1',
-          cat: s.categoria || 'Mercearia',
-          checked: !!s.comprado
-        }));
-
-        subscribeRealtime(houseId);
-        return true;
-      } catch (e) {
-        console.error(e);
-        return false;
-      } finally {
-        if (showIndicator) setSyncBadge(false);
-      }
-    }
-
-    function subscribeRealtime(houseId) {
-      if (realtimeChannel) {
-        sbClient.removeChannel(realtimeChannel);
-      }
-      realtimeChannel = sbClient
-        .channel('house_' + houseId)
-        .on('postgres_changes', { event: '*', schema: 'public', filter: `casa_id=eq.${houseId}` }, payload => {
-          pullFromCloud(false).then(() => {
-            if (state.house && currentMemberId) {
-              populateSelects();
-              renderAll();
-              if (document.hidden && payload.table === 'tarefas' && payload.new?.titulo) {
-                sendNativeNotification('Nossa Casa • Atualização', `Tarefa atualizada: ${payload.new.titulo}`);
-              }
-            }
-          });
-        })
-        .subscribe();
-    }
-
-    async function syncHouseMeta() {
-      if (!state.house?.id) return;
-      setSyncBadge(true);
-      await sbClient.from('casas').update({
-        nome: state.house.name,
-        tem_pet: state.house.hasPet,
-        tem_plantas: state.house.hasPlants,
-        comodos: state.rooms,
-        itens_frequentes: state.frequentItems
-      }).eq('id', state.house.id);
-      setSyncBadge(false);
-    }
-
-    async function upsertTaskCloud(t) {
-      if (!state.house?.id) return;
-      setSyncBadge(true);
-      const payload = {
-        casa_id: state.house.id,
-        titulo: t.title,
-        categoria: t.category,
-        prioridade: t.priority,
-        freq_dias: t.freqDays,
-        dias_semana: t.weekdays || [],
-        data_vencimento: t.dueDate,
-        morador_id: t.assigneeId || null,
-        compartilhada: !!t.shared,
-        concluida: !!t.completed,
-        ultima_vez: t.lastDoneBy || null
-      };
-      if (t.id) payload.id = t.id;
-      const { data } = await sbClient.from('tarefas').upsert(payload).select().single();
-      if (data && data.id) t.id = data.id;
-      setSyncBadge(false);
-    }
-
-    async function deleteTaskCloud(taskId) {
-      if (!taskId) return;
-      setSyncBadge(true);
-      await sbClient.from('tarefas').delete().eq('id', taskId);
-      setSyncBadge(false);
-    }
-
-    async function insertShopCloud(item) {
-      if (!state.house?.id) return;
-      setSyncBadge(true);
-      const { data } = await sbClient.from('itens_compras').insert({
-        casa_id: state.house.id,
-        nome: item.name,
-        quantidade: item.qty,
-        categoria: item.cat,
-        comprado: !!item.checked
-      }).select().single();
-      if (data && data.id) item.id = data.id;
-      setSyncBadge(false);
-    }
-
-    async function updateShopCloud(item) {
-      if (!item?.id) return;
-      setSyncBadge(true);
-      await sbClient.from('itens_compras').update({ comprado: !!item.checked }).eq('id', item.id);
-      setSyncBadge(false);
-    }
-
-    async function deleteShopCloud(shopId) {
-      if (!shopId) return;
-      setSyncBadge(true);
-      await sbClient.from('itens_compras').delete().eq('id', shopId);
-      setSyncBadge(false);
-    }
-
-    function setSetupMode(mode) {
-      const isCreate = mode === 'create';
-      document.getElementById('modeCreateBtn').className = `py-2 rounded-lg text-xs font-semibold transition ${isCreate ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
-      document.getElementById('modeJoinBtn').className = `py-2 rounded-lg text-xs font-semibold transition ${!isCreate ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
-      document.getElementById('createHouseForm').classList.toggle('hidden', !isCreate);
-      document.getElementById('joinHouseForm').classList.toggle('hidden', isCreate);
-    }
-
-    async function joinHouseByCode() {
-      const code = document.getElementById('joinHouseCodeInput').value.trim().toUpperCase();
-      if (!code) return alert('Digite o código da casa.');
-
-      setSyncBadge(true);
-      const { data: houseRow, error } = await sbClient.from('casas').select('*').eq('codigo', code).single();
-      setSyncBadge(false);
-
-      if (error || !houseRow) {
-        return alert('Casa não encontrada com esse código. Confira e tente novamente.');
-      }
-
-      localStorage.setItem(DEVICE_HOUSE_ID_KEY, houseRow.id);
-      localStorage.removeItem(DEVICE_USER_KEY);
-      currentMemberId = null;
-      await pullFromCloud(true);
-      initApp();
-    }
-
+    // ONBOARDING & CÔMODOS
     function getSelectedSetupRooms() {
       const rooms = [];
       if (document.getElementById('setupHasKitchen').checked) rooms.push('Cozinha');
@@ -904,6 +578,7 @@
       setupExtraRooms.forEach(r => {
         if (!rooms.includes(r)) rooms.push(r);
       });
+
       return rooms;
     }
 
@@ -911,7 +586,9 @@
       const inp = document.getElementById('setupCustomRoomInput');
       const val = inp.value.trim();
       if (!val) return;
-      if (!setupExtraRooms.includes(val)) setupExtraRooms.push(val);
+      if (!setupExtraRooms.includes(val)) {
+        setupExtraRooms.push(val);
+      }
       inp.value = '';
       updateSetupRoomPreview();
     }
@@ -924,7 +601,8 @@
     function updateSetupRoomPreview() {
       const rooms = getSelectedSetupRooms();
       document.getElementById('setupRoomTotalBadge').textContent = `${rooms.length} espaços`;
-      document.getElementById('setupRoomsChips').innerHTML = rooms.map(r => {
+      const chips = document.getElementById('setupRoomsChips');
+      chips.innerHTML = rooms.map(r => {
         const extraIdx = setupExtraRooms.indexOf(r);
         return `
           <span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-white/5 text-gray-300 border border-white/10">
@@ -1006,7 +684,10 @@
             { title: 'Limpar filtro da máquina de lavar', cat: room, prio: 'Baixa', freq: 30, offset: 14 }
           );
         } else {
-          base.push({ title: `Limpar e organizar ${room}`, cat: room, prio: 'Média', freq: 7, offset: 3 });
+          // Cômodo extra criado pelo usuário (ex: Escritório, Quintal)
+          base.push(
+            { title: `Limpar e organizar ${room}`, cat: room, prio: 'Média', freq: 7, offset: 3 }
+          );
         }
       });
 
@@ -1028,21 +709,22 @@
         );
       }
 
-      return base.map(t => ({
-        titulo: t.title,
-        categoria: t.cat,
-        prioridade: t.prio,
-        freq_dias: t.freq,
-        dias_semana: [],
-        data_vencimento: addDays(today, t.offset),
-        morador_id: null,
-        compartilhada: false,
-        concluida: false,
-        ultima_vez: null
+      return base.map((t, idx) => ({
+        id: 't_' + Date.now() + '_' + idx,
+        title: t.title,
+        category: t.cat,
+        priority: t.prio,
+        freqDays: t.freq,
+        weekdays: [],
+        dueDate: addDays(today, t.offset),
+        assigneeId: null,
+        shared: false,
+        completed: false,
+        lastDoneBy: null
       }));
     }
 
-    async function finishOnboarding() {
+    function finishOnboarding() {
       const houseName = document.getElementById('setupHouseName').value.trim() || 'Nossa Casa';
       const hasPet = document.getElementById('setupHasPet').checked;
       const hasPlants = document.getElementById('setupHasPlants').checked;
@@ -1054,56 +736,33 @@
       if (hasPlants && !allCategories.includes('Plantas')) allCategories.push('Plantas');
       if (!allCategories.length) allCategories.push('Geral');
 
-      const code = 'CASA-' + Math.floor(1000 + Math.random() * 9000);
-
-      setSyncBadge(true);
-      const { data: createdHouse, error: hErr } = await sbClient.from('casas').insert({
-        codigo: code,
-        nome: houseName,
-        tem_pet: hasPet,
-        tem_plantas: hasPlants,
-        comodos: allCategories,
-        itens_frequentes: state.frequentItems
-      }).select().single();
-
-      if (hErr || !createdHouse) {
-        setSyncBadge(false);
-        return alert('Erro ao criar casa no Supabase: ' + (hErr?.message || 'verifique o SQL das tabelas.'));
-      }
-
-      const memberInputs = [];
+      const members = [];
       for (let i = 0; i < count; i++) {
-        memberInputs.push({
-          casa_id: createdHouse.id,
-          nome: document.getElementById(`memberName_${i}`).value.trim() || `Pessoa ${i+1}`,
-          cor: document.getElementById(`memberColor_${i}`).value
-        });
-      }
-      const { data: createdMembers } = await sbClient.from('moradores').insert(memberInputs).select();
-
-      const presetTasks = buildPresetTasks(selectedRooms, hasPet, hasPlants).map(t => ({
-        ...t,
-        casa_id: createdHouse.id
-      }));
-      await sbClient.from('tarefas').insert(presetTasks);
-
-      await sbClient.from('itens_compras').insert([
-        { casa_id: createdHouse.id, nome: 'Músculo / Carne moída', quantidade: '1 kg', categoria: 'Açougue', comprado: false },
-        { casa_id: createdHouse.id, nome: 'Batata doce', quantidade: '1,5 kg', categoria: 'Hortifruti', comprado: false },
-        { casa_id: createdHouse.id, nome: 'Pepsi Black 350ml', quantidade: '1 pack', categoria: 'Bebidas', comprado: false }
-      ]);
-
-      localStorage.setItem(DEVICE_HOUSE_ID_KEY, createdHouse.id);
-      if (createdMembers && createdMembers[0]) {
-        localStorage.setItem(DEVICE_USER_KEY, createdMembers[0].id);
-        currentMemberId = createdMembers[0].id;
+        const name = document.getElementById(`memberName_${i}`).value.trim() || `Pessoa ${i+1}`;
+        const color = document.getElementById(`memberColor_${i}`).value;
+        members.push({ id: 'm_' + i, name, color });
       }
 
-      await pullFromCloud(false);
-      setSyncBadge(false);
+      state.house = {
+        name: houseName,
+        code: 'CASA-' + Math.floor(1000 + Math.random() * 9000),
+        hasPet,
+        hasPlants
+      };
+      state.rooms = allCategories;
+      state.members = members;
+      state.tasks = buildPresetTasks(selectedRooms, hasPet, hasPlants);
+      state.shopping = [
+        { id: 's_1', name: 'Músculo / Carne moída', qty: '1 kg', cat: 'Açougue', checked: false },
+        { id: 's_2', name: 'Batata doce', qty: '1,5 kg', cat: 'Hortifruti', checked: false },
+        { id: 's_3', name: 'Pepsi Black 350ml', qty: '1 pack', cat: 'Bebidas', checked: false }
+      ];
+
+      saveState();
       initApp();
     }
 
+    // PROFILE PICKER
     function openProfileSwitcher() {
       document.getElementById('onboardingView').classList.add('hidden');
       document.getElementById('mainApp').classList.add('hidden');
@@ -1111,7 +770,8 @@
       document.getElementById('profilePickerView').classList.remove('hidden');
 
       document.getElementById('pickerHouseTitle').textContent = `${state.house.name} — Quem é você?`;
-      document.getElementById('pickerMembersGrid').innerHTML = state.members.map(m => `
+      const grid = document.getElementById('pickerMembersGrid');
+      grid.innerHTML = state.members.map(m => `
         <button onclick="selectDeviceUser('${m.id}')" class="card card-hover rounded-2xl p-4 flex items-center justify-between transition">
           <div class="flex items-center gap-3">
             <span class="w-4 h-4 rounded-full" style="background:${m.color}"></span>
@@ -1128,11 +788,9 @@
       initApp();
     }
 
-    async function initApp() {
-      currentMemberId = localStorage.getItem(DEVICE_USER_KEY);
-      const hasHouse = await pullFromCloud(true);
-
-      if (!hasHouse || !state.house) {
+    // RENDERING
+    function initApp() {
+      if (!state.house) {
         document.getElementById('onboardingView').classList.remove('hidden');
         document.getElementById('profilePickerView').classList.add('hidden');
         document.getElementById('mainApp').classList.add('hidden');
@@ -1165,9 +823,6 @@
 
       populateSelects();
       renderAll();
-      updateNotificationUI();
-      checkDueTaskNotifications(false);
-      startNotificationLoop();
     }
 
     function populateSelects() {
@@ -1222,7 +877,9 @@
     }
 
     function getFreqLabel(t) {
-      if (t.weekdays && t.weekdays.length > 0) return t.weekdays.map(d => DAY_NAMES[d]).join('/');
+      if (t.weekdays && t.weekdays.length > 0) {
+        return t.weekdays.map(d => DAY_NAMES[d]).join('/');
+      }
       const days = t.freqDays;
       if (!days || days === 0) return 'Única';
       if (days === 1) return 'Diária';
@@ -1273,8 +930,10 @@
 
     function setHomeScope(scope) {
       state.homeScope = scope;
-      document.getElementById('viewMineBtn').className = `text-xs font-semibold px-3 py-1.5 rounded-lg transition ${scope === 'mine' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
-      document.getElementById('viewAllBtn').className = `text-xs font-semibold px-3 py-1.5 rounded-lg transition ${scope === 'all' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
+      const mineBtn = document.getElementById('viewMineBtn');
+      const allBtn = document.getElementById('viewAllBtn');
+      mineBtn.className = `text-xs font-semibold px-3 py-1.5 rounded-lg transition ${scope === 'mine' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
+      allBtn.className = `text-xs font-semibold px-3 py-1.5 rounded-lg transition ${scope === 'all' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
       renderHoje();
     }
 
@@ -1285,7 +944,6 @@
 
     function renderHoje() {
       const me = getCurrentMember();
-      if (!me) return;
       const prioOrder = { 'Alta': 1, 'Média': 2, 'Baixa': 3 };
       let active = state.tasks.filter(t => !t.completed);
       if (state.busyMode) {
@@ -1305,8 +963,9 @@
         ? dueSoon.slice(0, 6).map(t => taskCardHTML(t, true)).join('')
         : `<p class="text-xs text-gray-400 py-2">Nenhuma tarefa urgente vencendo agora 🎉</p>`;
 
+      const sb = document.getElementById('scoreboard');
       const totalAssigned = state.tasks.filter(t => t.assigneeId).length || 1;
-      document.getElementById('scoreboard').innerHTML = state.members.map(m => {
+      sb.innerHTML = state.members.map(m => {
         const count = state.tasks.filter(t => t.assigneeId === m.id && !t.completed).length;
         const pct = Math.min(100, Math.round((count / totalAssigned) * 100));
         return `
@@ -1339,6 +998,7 @@
       }
     }
 
+    // CALENDÁRIO
     function changeMonth(delta) {
       state.calMonth += delta;
       if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
@@ -1349,12 +1009,15 @@
     function renderCalendar() {
       const label = new Date(state.calYear, state.calMonth, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
       document.getElementById('calendarMonthLabel').textContent = label;
+
       const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
       const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
       const grid = document.getElementById('calendarGrid');
       grid.innerHTML = '';
 
-      for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div class="h-12"></div>`;
+      for (let i = 0; i < firstDay; i++) {
+        grid.innerHTML += `<div class="h-12"></div>`;
+      }
 
       const todayISO = toISODate(new Date());
       for (let d = 1; d <= daysInMonth; d++) {
@@ -1362,6 +1025,7 @@
         const dayTasks = state.tasks.filter(t => t.dueDate === iso && !t.completed);
         const isSelected = iso === state.selectedDate;
         const isToday = iso === todayISO;
+
         const dots = dayTasks.slice(0, 4).map(t => {
           const m = state.members.find(x => x.id === t.assigneeId);
           const col = m ? m.color : (t.shared ? '#C084FC' : '#6B7280');
@@ -1389,6 +1053,7 @@
       renderCalendar();
     }
 
+    // ROTINA
     function renderRoutine() {
       const q = document.getElementById('searchTask').value.toLowerCase();
       const fMem = document.getElementById('filterMember').value;
@@ -1410,61 +1075,68 @@
         : `<p class="text-xs text-gray-400 text-center py-6">Nenhuma tarefa encontrada com esses filtros.</p>`;
     }
 
-    async function cycleAssignee(taskId) {
+    // AÇÕES DE TAREFAS
+    function cycleAssignee(taskId) {
       const t = state.tasks.find(x => x.id === taskId);
       if (!t) return;
       const options = [...state.members.map(m => m.id), 'shared', null];
       const current = t.shared ? 'shared' : t.assigneeId;
       const next = options[(options.indexOf(current) + 1) % options.length];
-      if (next === 'shared') { t.shared = true; t.assigneeId = null; }
-      else { t.shared = false; t.assigneeId = next; }
+      if (next === 'shared') {
+        t.shared = true;
+        t.assigneeId = null;
+      } else {
+        t.shared = false;
+        t.assigneeId = next;
+      }
+      saveState();
       renderAll();
-      await upsertTaskCloud(t);
     }
 
-    async function claimTask(taskId) {
+    function claimTask(taskId) {
       const t = state.tasks.find(x => x.id === taskId);
       const me = getCurrentMember();
       if (!t || !me) return;
       t.assigneeId = me.id;
       t.shared = false;
+      saveState();
       renderAll();
-      await upsertTaskCloud(t);
     }
 
-    async function autoDistributeTasks() {
+    function autoDistributeTasks() {
       const weight = { 'Alta': 3, 'Média': 2, 'Baixa': 1 };
       const loads = {};
       state.members.forEach(m => loads[m.id] = 0);
       state.tasks.forEach(t => {
-        if (t.assigneeId && loads[t.assigneeId] !== undefined) loads[t.assigneeId] += weight[t.priority] || 1;
+        if (t.assigneeId && loads[t.assigneeId] !== undefined) {
+          loads[t.assigneeId] += weight[t.priority] || 1;
+        }
       });
 
-      const changed = [];
       state.tasks.forEach(t => {
         if (!t.assigneeId && !t.shared) {
           const lightest = state.members.reduce((a, b) => loads[a.id] <= loads[b.id] ? a : b);
           t.assigneeId = lightest.id;
           loads[lightest.id] += weight[t.priority] || 1;
-          changed.push(t);
         }
       });
+      saveState();
       renderAll();
-      for (const t of changed) await upsertTaskCloud(t);
     }
 
-    async function toggleComplete(taskId) {
+    function toggleComplete(taskId) {
       const t = state.tasks.find(x => x.id === taskId);
       if (!t) return;
       const me = getCurrentMember();
       const todayISO = toISODate(new Date());
-      const isRecurring = (t.weekdays && t.weekdays.length > 0) || (t.freqDays && t.freqDays > 0);
 
+      const isRecurring = (t.weekdays && t.weekdays.length > 0) || (t.freqDays && t.freqDays > 0);
       if (isRecurring) {
         t.lastDoneBy = `${me ? me.name : 'Alguém'} (${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})`;
         t.dueDate = (t.weekdays && t.weekdays.length > 0)
           ? getNextWeekdayDate(todayISO, t.weekdays)
           : addDays(todayISO, t.freqDays);
+
         if (t.assigneeId && state.members.length > 1) {
           const idx = state.members.findIndex(m => m.id === t.assigneeId);
           t.assigneeId = state.members[(idx + 1) % state.members.length].id;
@@ -1475,16 +1147,16 @@
           t.lastDoneBy = `${me.name} (${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})`;
         }
       }
+      saveState();
       renderAll();
-      await upsertTaskCloud(t);
     }
 
-    async function postponeTask(taskId) {
+    function postponeTask(taskId) {
       const t = state.tasks.find(x => x.id === taskId);
       if (!t) return;
       t.dueDate = addDays(t.dueDate, 1);
+      saveState();
       renderAll();
-      await upsertTaskCloud(t);
     }
 
     function toggleBusyMode() {
@@ -1496,6 +1168,7 @@
       renderHoje();
     }
 
+    // GERENCIAR CÔMODOS (PÓS-SETUP)
     function openRoomsModal() {
       renderRoomsManageList();
       document.getElementById('roomsModal').classList.remove('hidden');
@@ -1506,7 +1179,8 @@
     }
 
     function renderRoomsManageList() {
-      document.getElementById('roomsManageList').innerHTML = state.rooms.map((room, idx) => {
+      const list = document.getElementById('roomsManageList');
+      list.innerHTML = state.rooms.map((room, idx) => {
         const count = state.tasks.filter(t => t.category === room).length;
         return `
           <div class="card rounded-xl p-3 flex items-center justify-between gap-2">
@@ -1523,52 +1197,53 @@
       }).join('');
     }
 
-    async function addNewRoom() {
+    function addNewRoom() {
       const inp = document.getElementById('newRoomNameInput');
       const name = inp.value.trim();
       if (!name) return;
       if (!state.rooms.includes(name)) {
         state.rooms.push(name);
+        saveState();
         populateSelects();
         renderRoomsManageList();
-        await syncHouseMeta();
       }
       inp.value = '';
     }
 
-    async function renameRoom(idx) {
+    function renameRoom(idx) {
       const oldName = state.rooms[idx];
       const newName = prompt(`Novo nome para "${oldName}":`, oldName);
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
       const clean = newName.trim();
       state.rooms[idx] = clean;
-      const affected = state.tasks.filter(t => t.category === oldName);
-      affected.forEach(t => t.category = clean);
+      state.tasks.forEach(t => {
+        if (t.category === oldName) t.category = clean;
+      });
+      saveState();
       populateSelects();
       renderRoomsManageList();
       renderAll();
-      await syncHouseMeta();
-      for (const t of affected) await upsertTaskCloud(t);
     }
 
-    async function deleteRoom(idx) {
+    function deleteRoom(idx) {
       const room = state.rooms[idx];
-      const linkedTasks = state.tasks.filter(t => t.category === room);
-      const msg = linkedTasks.length > 0
-        ? `Remover o cômodo "${room}"? As ${linkedTasks.length} tarefa(s) dele também serão removidas.`
+      const linked = state.tasks.filter(t => t.category === room).length;
+      const msg = linked > 0
+        ? `Remover o cômodo "${room}"? As ${linked} tarefa(s) dele também serão removidas.`
         : `Remover o cômodo "${room}"?`;
       if (!confirm(msg)) return;
       state.rooms.splice(idx, 1);
       state.tasks = state.tasks.filter(t => t.category !== room);
+      saveState();
       populateSelects();
       renderRoomsManageList();
       renderAll();
-      await syncHouseMeta();
-      for (const t of linkedTasks) await deleteTaskCloud(t.id);
     }
 
+    // COMPRAS
     function renderShopping() {
-      document.getElementById('frequentChips').innerHTML = state.frequentItems.map((f, idx) => `
+      const chips = document.getElementById('frequentChips');
+      chips.innerHTML = state.frequentItems.map((f, idx) => `
         <button onclick="quickAddFrequent(${idx})" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-indigo-500/20 hover:text-indigo-300 border border-white/10 transition">
           + ${f.name}
         </button>
@@ -1605,53 +1280,50 @@
       }).join('');
     }
 
-    async function addShoppingItem() {
+    function addShoppingItem() {
       const name = document.getElementById('shopName').value.trim();
       if (!name) return;
       const qty = document.getElementById('shopQty').value.trim() || '1';
       const cat = document.getElementById('shopCat').value;
-      const item = { id: 'tmp_' + Date.now(), name, qty, cat, checked: false };
-      state.shopping.unshift(item);
+      state.shopping.unshift({ id: 's_' + Date.now(), name, qty, cat, checked: false });
       document.getElementById('shopName').value = '';
+      saveState();
       renderShopping();
-      await insertShopCloud(item);
     }
 
-    async function saveCurrentToFrequent() {
+    function saveCurrentToFrequent() {
       const name = document.getElementById('shopName').value.trim();
       if (!name) return;
       const qty = document.getElementById('shopQty').value.trim() || '1';
       const cat = document.getElementById('shopCat').value;
       if (!state.frequentItems.some(f => f.name.toLowerCase() === name.toLowerCase())) {
         state.frequentItems.push({ name, qty, cat });
+        saveState();
         renderShopping();
-        await syncHouseMeta();
       }
     }
 
-    async function quickAddFrequent(idx) {
+    function quickAddFrequent(idx) {
       const f = state.frequentItems[idx];
-      const item = { id: 'tmp_' + Date.now(), name: f.name, qty: f.qty, cat: f.cat, checked: false };
-      state.shopping.unshift(item);
+      state.shopping.unshift({ id: 's_' + Date.now(), name: f.name, qty: f.qty, cat: f.cat, checked: false });
+      saveState();
       renderShopping();
-      await insertShopCloud(item);
     }
 
-    async function toggleShopItem(id) {
+    function toggleShopItem(id) {
       const it = state.shopping.find(x => x.id === id);
-      if (!it) return;
-      it.checked = !it.checked;
+      if (it) it.checked = !it.checked;
+      saveState();
       renderShopping();
-      await updateShopCloud(it);
     }
 
-    async function clearCheckedShopping() {
-      const checkedItems = state.shopping.filter(x => x.checked);
+    function clearCheckedShopping() {
       state.shopping = state.shopping.filter(x => !x.checked);
+      saveState();
       renderShopping();
-      for (const it of checkedItems) await deleteShopCloud(it.id);
     }
 
+    // NAVEGAÇÃO & MODAIS (CRIAR / EDITAR / EXCLUIR)
     function switchTab(tab) {
       ['hoje', 'calendario', 'rotina', 'compras'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -1706,6 +1378,7 @@
     function openEditTaskModal(taskId) {
       const t = state.tasks.find(x => x.id === taskId);
       if (!t) return;
+
       document.getElementById('editingTaskId').value = t.id;
       document.getElementById('taskModalHeading').textContent = 'Editar Tarefa';
       document.getElementById('deleteTaskBtn').classList.remove('hidden');
@@ -1726,6 +1399,7 @@
         document.getElementById('taskCustomDays').value = t.freqDays || 5;
         resetWeekdayButtons([]);
       }
+
       toggleFreqOptions();
       document.getElementById('taskModal').classList.remove('hidden');
     }
@@ -1734,8 +1408,118 @@
       document.getElementById('taskModal').classList.add('hidden');
     }
 
-    async function saveTaskForm() {
+    function saveTaskForm() {
       const title = document.getElementById('taskTitle').value.trim();
       if (!title) return;
+
       const editId = document.getElementById('editingTaskId').value;
-      const
+      const category = document.getElementById('taskCategory').value;
+      const priority = document.getElementById('taskPriority').value;
+      const freqSel = document.getElementById('taskFreq').value;
+      const dueDate = document.getElementById('taskDueDate').value || toISODate(new Date());
+      const ass = document.getElementById('taskAssignee').value;
+
+      let freqDays = 0;
+      let weekdays = [];
+      if (freqSel === 'custom') {
+        freqDays = Number(document.getElementById('taskCustomDays').value || 1);
+      } else if (freqSel === 'weekdays') {
+        weekdays = [...document.querySelectorAll('.wd-btn.bg-indigo-600')].map(b => Number(b.dataset.day));
+      } else {
+        freqDays = Number(freqSel);
+      }
+
+      if (editId) {
+        const t = state.tasks.find(x => x.id === editId);
+        if (t) {
+          t.title = title;
+          t.category = category;
+          t.priority = priority;
+          t.freqDays = freqDays;
+          t.weekdays = weekdays;
+          t.dueDate = dueDate;
+          t.assigneeId = ass && ass !== 'shared' ? ass : null;
+          t.shared = ass === 'shared';
+        }
+      } else {
+        state.tasks.unshift({
+          id: 't_' + Date.now(),
+          title,
+          category,
+          priority,
+          freqDays,
+          weekdays,
+          dueDate,
+          assigneeId: ass && ass !== 'shared' ? ass : null,
+          shared: ass === 'shared',
+          completed: false,
+          lastDoneBy: null
+        });
+      }
+
+      saveState();
+      closeTaskModal();
+      populateSelects();
+      renderAll();
+    }
+
+    function deleteEditingTask() {
+      const editId = document.getElementById('editingTaskId').value;
+      if (!editId) return;
+      if (confirm('Excluir esta tarefa da rotina?')) {
+        state.tasks = state.tasks.filter(x => x.id !== editId);
+        saveState();
+        closeTaskModal();
+        populateSelects();
+        renderAll();
+      }
+    }
+
+    function openSettingsModal() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nossa-casa-backup-${toISODate(new Date())}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.house && Array.isArray(parsed.tasks)) {
+            state = { ...state, ...parsed };
+            saveState();
+            closeSettingsModal();
+            initApp();
+          } else {
+            alert('Arquivo de backup inválido.');
+          }
+        } catch (err) {
+          alert('Erro ao ler o arquivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (confirm('Tem certeza que deseja apagar os dados e reconfigurar a casa?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('nossa_casa_v2');
+        localStorage.removeItem('nossa_casa_v1');
+        localStorage.removeItem(DEVICE_USER_KEY);
+        location.reload();
+      }
+    }
+
+    loadState();
+    initApp();
+  </script>
+</body>
+</html>
