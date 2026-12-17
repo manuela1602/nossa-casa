@@ -918,8 +918,7 @@
         freqDays: 7,
         allHouse: true,
         shared: false,
-        rotateOnDone: true,
-        preferMemberName: 'Manu'
+        rotateOnDone: true
       },
       {
         label: 'Lavar o chão da cozinha • Cozinha',
@@ -943,8 +942,7 @@
         freqDays: 45,
         allHouse: true,
         shared: false,
-        rotateOnDone: true,
-        preferMemberName: 'André'
+        rotateOnDone: true
       },
       {
         label: 'Arrumar bagunça • Toda a casa • Diária • Revezamento',
@@ -956,8 +954,7 @@
         freqDays: 1,
         allHouse: true,
         shared: false,
-        rotateOnDone: true,
-        preferMemberName: 'Manu'
+        rotateOnDone: true
       },
       {
         label: 'Limpar e tirar pó dos móveis • Quarto 1 (Casal)',
@@ -985,7 +982,7 @@
         rotateOnDone: false
       },
       {
-        label: 'Arrumar, tirar pó e limpar sala • Sala',
+        label: 'Arrumar, tirar pó e limpar sala',
         title: 'Arrumar, tirar pó e limpar sala',
         description: 'Organização, pó e limpeza da sala.',
         category: 'Sala de estar',
@@ -1317,15 +1314,10 @@
         state.frequentItems = Array.isArray(houseRow.itens_frequentes) ? houseRow.itens_frequentes : [];
 
         state.members = (memRows || []).map(m => ({ id: m.id, name: m.nome, color: m.cor }));
-        const defaultMemberId = currentMemberId || (state.members[0]?.id || null);
-
         state.tasks = (taskRows || []).map(t => {
           const furnArr = Array.isArray(t.moveis)
             ? t.moveis
             : (t.movel ? [t.movel] : []);
-          const allHouse = !!t.toda_casa;
-          const shared = !!t.compartilhada;
-          const assigneeId = t.morador_id || (!shared && allHouse ? defaultMemberId : null);
           return {
             id: t.id,
             title: t.titulo,
@@ -1336,9 +1328,9 @@
             freqDays: t.freq_dias ?? 7,
             weekdays: Array.isArray(t.dias_semana) ? t.dias_semana : [],
             dueDate: t.data_vencimento,
-            assigneeId,
-            shared,
-            allHouse,
+            assigneeId: t.morador_id || null,
+            shared: !!t.compartilhada,
+            allHouse: !!t.toda_casa,
             rotateOnDone: !!t.revezar,
             completed: !!t.concluida,
             lastDoneBy: t.ultima_vez || null
@@ -1871,21 +1863,16 @@
         });
       }
       const { data: createdMembers } = await sbClient.from('moradores').insert(memberInputs).select();
-      const firstMemberId = createdMembers && createdMembers[0] ? createdMembers[0].id : null;
 
       const initialTasks = buildInitialTasksForNewHouse(
         selectedRooms, hasPet, petInfo || {}, createPetTasks, hasPlants, plantInfo || {}, createPlantTask
-      ).map(t => ({
-        ...t,
-        casa_id: createdHouse.id,
-        morador_id: t.morador_id || (t.toda_casa ? firstMemberId : null)
-      }));
+      ).map(t => ({ ...t, casa_id: createdHouse.id }));
       if (initialTasks.length) await sbClient.from('tarefas').insert(initialTasks);
 
       localStorage.setItem(DEVICE_HOUSE_ID_KEY, createdHouse.id);
-      if (firstMemberId) {
-        localStorage.setItem(DEVICE_USER_KEY, firstMemberId);
-        currentMemberId = firstMemberId;
+      if (createdMembers && createdMembers[0]) {
+        localStorage.setItem(DEVICE_USER_KEY, createdMembers[0].id);
+        currentMemberId = createdMembers[0].id;
       }
 
       await pullFromCloud(false);
@@ -2080,13 +2067,12 @@
       const p = TASK_PRESETS[idx];
       if (!p) return;
       const category = resolvePresetCategory(p.category);
-      const isAllHouse = !!p.allHouse && category === 'Toda a casa';
       const assigneeId = resolvePresetMemberId(p);
       const newTask = {
         id: null,
         title: p.title,
         description: p.description || '',
-        category: isAllHouse ? (state.rooms[0] || 'Toda a casa') : category,
+        category: category === 'Toda a casa' ? (state.rooms[0] || 'Toda a casa') : category,
         furnitureList: [...(p.furnitureList || [])],
         priority: p.priority || 'Média',
         freqDays: p.freqDays ?? 7,
@@ -2094,7 +2080,7 @@
         dueDate: toISODate(new Date()),
         assigneeId: p.shared ? null : assigneeId,
         shared: !!p.shared,
-        allHouse: isAllHouse,
+        allHouse: !!p.allHouse || category === 'Toda a casa',
         rotateOnDone: !!p.rotateOnDone,
         completed: false,
         lastDoneBy: null
@@ -2108,7 +2094,7 @@
       const p = TASK_PRESETS[idx];
       if (!p) return;
       const resolvedCat = resolvePresetCategory(p.category);
-      const isAllHouse = !!p.allHouse && resolvedCat === 'Toda a casa';
+      const isAllHouse = !!p.allHouse || resolvedCat === 'Toda a casa';
       document.getElementById('editingTaskId').value = '';
       document.getElementById('taskModalHeading').textContent = 'Pré-edição de Tarefa';
       document.getElementById('deleteTaskBtn').classList.add('hidden');
@@ -2147,11 +2133,14 @@
       if (task.shared) {
         return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#D88DB5]/15 text-[#D88DB5] border border-[#D88DB5]/30">👥 Todos juntos</span>`;
       }
-      const m = state.members.find(x => x.id === task.assigneeId) || (task.allHouse ? state.members[0] : null);
+      const m = state.members.find(x => x.id === task.assigneeId);
       if (m) {
         return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-md" style="background:${m.color}22; color:${m.color}; border: 1px solid ${m.color}44;">
           <span class="w-1.5 h-1.5 rounded-full" style="background:${m.color}"></span>${m.name}
         </span>`;
+      }
+      if (task.allHouse) {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/10 text-[#F8FAFC] border border-[#282D40]">🏠 Toda a casa</span>`;
       }
       return `<span class="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/5 text-[#94A3B8] border border-[#282D40]">A definir</span>`;
     }
@@ -2189,11 +2178,10 @@
       else if (diff === 0) { dueLabel = 'Hoje'; dueColor = 'text-[#FBBF24] font-semibold'; }
       else if (diff === 1) { dueLabel = 'Amanhã'; dueColor = 'text-[#D88DB5]'; }
 
-      const hasMember = !!state.members.find(x => x.id === t.assigneeId) || (t.allHouse && state.members.length > 0);
-      const isUnassigned = !hasMember && !t.shared;
+      const isUnassigned = !t.assigneeId && !t.shared && !t.allHouse;
       const cCount = getCommentCount(t.id);
       const furnArr = Array.isArray(t.furnitureList) ? t.furnitureList : [];
-      const scopeLabel = t.allHouse ? '🏠 Toda a casa' : t.category;
+      const scopeLabel = t.allHouse ? 'Toda a casa' : t.category;
 
       return `
         <div class="plenos-card plenos-card-hover rounded-2xl p-3.5 flex items-start gap-3 ${t.completed ? 'opacity-55' : ''}">
@@ -2791,8 +2779,8 @@
     async function cycleAssignee(taskId) {
       const t = state.tasks.find(x => x.id === taskId);
       if (!t) return;
-      const options = [...state.members.map(m => m.id), 'shared'];
-      const current = t.shared ? 'shared' : (t.assigneeId || state.members[0]?.id);
+      const options = [...state.members.map(m => m.id), 'shared', null];
+      const current = t.shared ? 'shared' : t.assigneeId;
       const next = options[(options.indexOf(current) + 1) % options.length];
       if (next === 'shared') {
         t.shared = true;
@@ -2865,9 +2853,8 @@
         t.dueDate = (t.weekdays && t.weekdays.length > 0)
           ? getNextWeekdayDate(todayISO, t.weekdays)
           : addDays(todayISO, t.freqDays);
-        if (t.rotateOnDone && state.members.length > 1) {
-          const baseId = t.assigneeId || state.members[0].id;
-          const idx = state.members.findIndex(m => m.id === baseId);
+        if (t.rotateOnDone && t.assigneeId && state.members.length > 1) {
+          const idx = state.members.findIndex(m => m.id === t.assigneeId);
           t.assigneeId = state.members[(idx + 1) % state.members.length].id;
         }
       } else {
@@ -3111,7 +3098,7 @@
       if (state.members.length <= 1) return alert('A casa precisa ter pelo menos 1 morador.');
       if (!confirm('Remover este morador da casa?')) return;
       state.members = state.members.filter(x => x.id !== memberId);
-      state.tasks.forEach(t => { if (t.assigneeId === memberId) t.assigneeId = state.members[0]?.id || null; });
+      state.tasks.forEach(t => { if (t.assigneeId === memberId) t.assigneeId = null; });
       if (currentMemberId === memberId) {
         currentMemberId = state.members[0].id;
         localStorage.setItem(DEVICE_USER_KEY, currentMemberId);
@@ -3371,4 +3358,218 @@
 
     function resetWeekdayButtons(selected = []) {
       document.querySelectorAll('.wd-btn').forEach(btn => {
-        const day = Number(btn.dataset.day
+        const day = Number(btn.dataset.day);
+        const active = selected.includes(day);
+        btn.classList.toggle('btn-primary', active);
+        btn.classList.toggle('text-[#94A3B8]', !active);
+      });
+    }
+
+    function toggleWeekdayBtn(btn) {
+      const active = !btn.classList.contains('btn-primary');
+      btn.classList.toggle('btn-primary', active);
+      btn.classList.toggle('text-[#94A3B8]', !active);
+    }
+
+    function toggleFreqOptions() {
+      const val = document.getElementById('taskFreq').value;
+      document.getElementById('customDaysWrap').classList.toggle('hidden', val !== 'custom');
+      document.getElementById('weekdaysWrap').classList.toggle('hidden', val !== 'weekdays');
+    }
+
+    function toggleRotationOption() {
+      const ass = document.getElementById('taskAssignee').value;
+      const wrap = document.getElementById('rotationOptionWrap');
+      const canRotate = !!ass && ass !== 'shared' && state.members.length > 1;
+      wrap.classList.toggle('opacity-50', !canRotate);
+    }
+
+    function openTaskModal(presetDate) {
+      document.getElementById('editingTaskId').value = '';
+      document.getElementById('taskModalHeading').textContent = 'Nova Tarefa';
+      document.getElementById('deleteTaskBtn').classList.add('hidden');
+      document.getElementById('taskTitle').value = '';
+      document.getElementById('taskDescription').value = '';
+      document.getElementById('taskCategory').value = state.rooms[0] || 'Toda a casa';
+      renderFurnitureCheckboxes([]);
+      document.getElementById('taskPriority').value = 'Média';
+      document.getElementById('taskFreq').value = '7';
+      document.getElementById('taskDueDate').value = presetDate || toISODate(new Date());
+      document.getElementById('taskAssignee').value = currentMemberId || '';
+      document.getElementById('taskAllHouse').checked = false;
+      document.getElementById('taskRotateOnDone').checked = false;
+      resetWeekdayButtons([]);
+      toggleFreqOptions();
+      toggleRotationOption();
+      document.getElementById('taskModal').classList.remove('hidden');
+    }
+
+    function openEditTaskModal(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      document.getElementById('editingTaskId').value = t.id;
+      document.getElementById('taskModalHeading').textContent = 'Editar Tarefa';
+      document.getElementById('deleteTaskBtn').classList.remove('hidden');
+      document.getElementById('taskTitle').value = t.title;
+      document.getElementById('taskDescription').value = t.description || '';
+      document.getElementById('taskCategory').value = t.allHouse ? 'Toda a casa' : t.category;
+      renderFurnitureCheckboxes(t.furnitureList || []);
+      document.getElementById('taskPriority').value = t.priority;
+      document.getElementById('taskDueDate').value = t.dueDate;
+      document.getElementById('taskAssignee').value = t.shared ? 'shared' : (t.assigneeId || '');
+      document.getElementById('taskAllHouse').checked = !!t.allHouse;
+      document.getElementById('taskRotateOnDone').checked = !!t.rotateOnDone;
+
+      if (t.weekdays && t.weekdays.length > 0) {
+        document.getElementById('taskFreq').value = 'weekdays';
+        resetWeekdayButtons(t.weekdays);
+      } else if ([0, 1, 3, 7, 15, 30].includes(t.freqDays)) {
+        document.getElementById('taskFreq').value = String(t.freqDays);
+        resetWeekdayButtons([]);
+      } else {
+        document.getElementById('taskFreq').value = 'custom';
+        document.getElementById('taskCustomDays').value = t.freqDays || 5;
+        resetWeekdayButtons([]);
+      }
+      toggleFreqOptions();
+      toggleRotationOption();
+      document.getElementById('taskModal').classList.remove('hidden');
+    }
+
+    function closeTaskModal() {
+      document.getElementById('taskModal').classList.add('hidden');
+    }
+
+    async function saveTaskForm() {
+      const title = document.getElementById('taskTitle').value.trim();
+      if (!title) return;
+      const editId = document.getElementById('editingTaskId').value;
+      const description = document.getElementById('taskDescription').value.trim();
+      const rawCat = document.getElementById('taskCategory').value;
+      const allHouseChecked = document.getElementById('taskAllHouse').checked || rawCat === 'Toda a casa';
+      const category = rawCat === 'Toda a casa' ? (state.rooms[0] || 'Toda a casa') : rawCat;
+      const furnitureList = [...document.querySelectorAll('.task-furn-cb:checked')].map(cb => cb.value);
+      const priority = document.getElementById('taskPriority').value;
+      const freqSel = document.getElementById('taskFreq').value;
+      const dueDate = document.getElementById('taskDueDate').value || toISODate(new Date());
+      const ass = document.getElementById('taskAssignee').value;
+      const rotateOnDone = document.getElementById('taskRotateOnDone').checked;
+
+      let freqDays = 0;
+      let weekdays = [];
+      if (freqSel === 'custom') freqDays = Math.max(1, Number(document.getElementById('taskCustomDays').value || 1));
+      else if (freqSel === 'weekdays') weekdays = [...document.querySelectorAll('.wd-btn.btn-primary')].map(b => Number(b.dataset.day));
+      else freqDays = Number(freqSel);
+
+      let targetTask;
+      if (editId) {
+        targetTask = state.tasks.find(x => x.id === editId);
+        if (targetTask) {
+          Object.assign(targetTask, {
+            title,
+            description,
+            category,
+            furnitureList,
+            priority,
+            freqDays,
+            weekdays,
+            dueDate,
+            assigneeId: ass && ass !== 'shared' ? ass : null,
+            shared: ass === 'shared',
+            allHouse: allHouseChecked,
+            rotateOnDone
+          });
+        }
+      } else {
+        targetTask = {
+          id: null,
+          title,
+          description,
+          category,
+          furnitureList,
+          priority,
+          freqDays,
+          weekdays,
+          dueDate,
+          assigneeId: ass && ass !== 'shared' ? ass : null,
+          shared: ass === 'shared',
+          allHouse: allHouseChecked,
+          rotateOnDone,
+          completed: false,
+          lastDoneBy: null
+        };
+        state.tasks.unshift(targetTask);
+      }
+
+      closeTaskModal();
+      renderAll();
+      if (targetTask) await upsertTaskCloud(targetTask);
+    }
+
+    async function deleteEditingTask() {
+      const editId = document.getElementById('editingTaskId').value;
+      if (!editId) return;
+      if (!confirm('Excluir esta tarefa da rotina?')) return;
+      state.tasks = state.tasks.filter(x => x.id !== editId);
+      closeTaskModal();
+      renderAll();
+      await deleteTaskCloud(editId);
+    }
+
+    // CONFIGURAÇÕES E BACKUP
+    function openSettingsModal() {
+      document.getElementById('settingsHouseNameInput').value = state.house?.name || '';
+      document.getElementById('settingsPrimaryColorInput').value = state.house?.primaryColor || '#6855F5';
+      document.getElementById('settingsHouseCode').textContent = state.house?.code || '---';
+      updateNotificationUI();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    async function saveSettingsHouseName() {
+      const val = document.getElementById('settingsHouseNameInput').value.trim();
+      if (!val || !state.house) return;
+      state.house.name = val;
+      const me = getCurrentMember();
+      if (me) {
+        const dateStr = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+        document.getElementById('headerSubtitle').textContent = `${state.house.name} • ${dateStr}`;
+      }
+      await syncHouseMeta();
+    }
+
+    async function savePrimaryColor(hex) {
+      if (!state.house) return;
+      state.house.primaryColor = hex;
+      applyPrimaryColor(hex);
+      await syncHouseMeta();
+    }
+
+    function copyHouseCode() {
+      if (!state.house?.code) return;
+      navigator.clipboard?.writeText(state.house.code);
+      alert(`Código ${state.house.code} copiado!`);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nossa-casa-backup-${toISODate(new Date())}.json`;
+      a.click();
+    }
+
+    function leaveDeviceHouse() {
+      if (!confirm('Desvincular este aparelho da casa atual?')) return;
+      localStorage.removeItem(DEVICE_HOUSE_ID_KEY);
+      localStorage.removeItem(DEVICE_USER_KEY);
+      location.reload();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
