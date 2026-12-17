@@ -3,69 +3,76 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#12141A" />
+  <meta name="theme-color" content="#0F111A" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Nossa Casa.</title>
+  <title>Plenos 2.0 — Nossa casa, nossa organização.</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #12141A; color: #F3F4F6; }
+    body { background-color: #0F111A; color: #F8FAFC; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #12141A; }
-    ::-webkit-scrollbar-thumb { background: #2A2F3D; border-radius: 99px; }
-    .card { background-color: #1A1D26; border: 1px solid #2A2F3D; }
-    .card-hover:hover { border-color: #3D4559; }
-    .input-dark { background-color: #12141A; border: 1px solid #2A2F3D; color: #F3F4F6; }
-    .input-dark:focus { outline: none; border-color: #818CF8; }
+    ::-webkit-scrollbar-track { background: #0F111A; }
+    ::-webkit-scrollbar-thumb { background: #2A2F42; border-radius: 99px; }
+    .card { background-color: #1B1E2B; border: 1px solid #2A2F42; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); }
+    .card-hover { transition: border-color 0.2s ease, transform 0.15s ease, background-color 0.2s ease; }
+    .card-hover:hover { border-color: #3D4460; }
+    .input-dark { background-color: #0F111A; border: 1px solid #2A2F42; color: #F8FAFC; transition: border-color 0.2s ease; }
+    .input-dark:focus { outline: none; border-color: #6855F5; }
+    .btn-primary { background-color: #6855F5; transition: background-color 0.2s ease, transform 0.12s ease; }
+    .btn-primary:hover { background-color: #5844E8; }
+    .btn-primary:active { transform: scale(0.98); }
+    @keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+    .loading-pulse { animation: pulseSoft 1.4s infinite ease-in-out; }
   </style>
 </head>
 <body class="min-h-screen pb-24">
 
-  <!-- LOADING TOAST -->
-  <div id="syncStatus" class="hidden fixed top-3 right-3 z-50 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/30 backdrop-blur-md">
+  <!-- TOAST / FEEDBACK DISCRETO -->
+  <div id="syncStatus" class="hidden fixed top-3 right-3 z-50 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-[#6855F5]/20 text-[#F8FAFC] border border-[#6855F5]/40 backdrop-blur-md loading-pulse">
     ☁️ Sincronizando...
   </div>
+  <div id="toastBanner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 text-xs font-semibold px-4 py-2 rounded-full bg-[#1B1E2B] text-[#F8FAFC] border border-[#6855F5]/50 shadow-xl"></div>
 
   <!-- ONBOARDING / JOIN HOUSE -->
   <div id="onboardingView" class="hidden min-h-screen flex items-center justify-center p-4 py-8">
-    <div class="w-full max-w-lg card rounded-3xl p-6 sm:p-8 shadow-2xl">
+    <div class="w-full max-w-lg card rounded-3xl p-6 sm:p-8">
       <div class="flex items-center gap-3 mb-5">
-        <div class="w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xl">🏠</div>
+        <div class="w-11 h-11 rounded-2xl bg-[#6855F5]/20 border border-[#6855F5]/40 flex items-center justify-center text-[#6855F5] text-xl">💜</div>
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Nossa Casa.</h1>
-          <p class="text-xs text-gray-400">Crie seu lar ou entre com o código da casa</p>
+          <h1 class="text-2xl font-bold tracking-tight">Plenos 2.0</h1>
+          <p class="text-xs text-[#94A3B8]">Nossa casa, nossa organização.</p>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-[#12141A] p-1 rounded-xl border border-[#2A2F3D] mb-5">
-        <button type="button" id="modeCreateBtn" onclick="setSetupMode('create')" class="py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Criar Nova Casa</button>
-        <button type="button" id="modeJoinBtn" onclick="setSetupMode('join')" class="py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition">Entrar com Código</button>
+      <div class="grid grid-cols-2 gap-2 bg-[#0F111A] p-1 rounded-xl border border-[#2A2F42] mb-5">
+        <button type="button" id="modeCreateBtn" onclick="setSetupMode('create')" class="py-2 rounded-lg text-xs font-semibold bg-[#6855F5] text-white transition">Criar Nova Casa</button>
+        <button type="button" id="modeJoinBtn" onclick="setSetupMode('join')" class="py-2 rounded-lg text-xs font-semibold text-[#94A3B8] hover:text-white transition">Entrar com Código</button>
       </div>
 
       <div id="joinHouseForm" class="hidden space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Código da Casa</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">Código da Casa</label>
           <input id="joinHouseCodeInput" type="text" placeholder="Ex: CASA-4821" class="w-full input-dark rounded-xl px-4 py-3 text-sm uppercase font-mono" />
         </div>
-        <button type="button" onclick="joinHouseByCode()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 rounded-xl transition">
+        <button type="button" onclick="joinHouseByCode()" class="w-full btn-primary text-white font-semibold py-3.5 rounded-xl">
           Buscar Casa e Escolher Morador
         </button>
       </div>
 
       <div id="createHouseForm" class="space-y-5">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Nome da Casa</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">Nome da Casa</label>
           <input id="setupHouseName" type="text" value="Nosso Apê" placeholder="Ex: Nosso Apê, Casa 42..." class="w-full input-dark rounded-xl px-4 py-3 text-sm" />
         </div>
 
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold uppercase tracking-wider text-gray-400">Cômodos da Casa</label>
-            <span id="setupRoomTotalBadge" class="text-[11px] text-indigo-300 font-semibold">6 espaços</span>
+            <label class="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">Cômodos Iniciais</label>
+            <span id="setupRoomTotalBadge" class="text-[11px] text-[#D88DB5] font-semibold">6 cômodos</span>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -92,25 +99,25 @@
           <div class="grid grid-cols-2 gap-2">
             <label class="card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
               <span class="text-xs font-medium">🍳 Cozinha</span>
-              <input id="setupHasKitchen" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-indigo-500 rounded" />
+              <input id="setupHasKitchen" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-[#6855F5] rounded" />
             </label>
             <label class="card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
               <span class="text-xs font-medium">🛋️ Sala</span>
-              <input id="setupHasLiving" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-indigo-500 rounded" />
+              <input id="setupHasLiving" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-[#6855F5] rounded" />
             </label>
             <label class="card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
               <span class="text-xs font-medium">🌅 Varanda</span>
-              <input id="setupHasBalcony" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-indigo-500 rounded" />
+              <input id="setupHasBalcony" type="checkbox" onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-[#6855F5] rounded" />
             </label>
             <label class="card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
               <span class="text-xs font-medium">🧺 Lavanderia</span>
-              <input id="setupHasLaundry" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-indigo-500 rounded" />
+              <input id="setupHasLaundry" type="checkbox" checked onchange="updateSetupRoomPreview()" class="w-4 h-4 accent-[#6855F5] rounded" />
             </label>
           </div>
 
           <div class="flex gap-2">
-            <input id="setupCustomRoomInput" type="text" placeholder="Outro espaço (ex: Escritório, Quintal...)" class="flex-1 input-dark rounded-xl px-3 py-2 text-xs" onkeydown="if(event.key==='Enter'){event.preventDefault(); addSetupCustomRoom();}" />
-            <button type="button" onclick="addSetupCustomRoom()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200">+ Espaço</button>
+            <input id="setupCustomRoomInput" type="text" placeholder="Outro cômodo (ex: Escritório...)" class="flex-1 input-dark rounded-xl px-3 py-2 text-xs" onkeydown="if(event.key==='Enter'){event.preventDefault(); addSetupCustomRoom();}" />
+            <button type="button" onclick="addSetupCustomRoom()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-[#F8FAFC]">+ Cômodo</button>
           </div>
           <div id="setupRoomsChips" class="flex flex-wrap gap-1.5"></div>
         </div>
@@ -118,17 +125,17 @@
         <div class="grid grid-cols-2 gap-3">
           <label class="card rounded-xl p-3.5 flex items-center justify-between cursor-pointer">
             <span class="text-sm font-medium">🐶 Tem Pet?</span>
-            <input id="setupHasPet" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+            <input id="setupHasPet" type="checkbox" checked class="w-4 h-4 accent-[#6855F5] rounded" />
           </label>
           <label class="card rounded-xl p-3.5 flex items-center justify-between cursor-pointer">
             <span class="text-sm font-medium">🪴 Tem Plantas?</span>
-            <input id="setupHasPlants" type="checkbox" class="w-4 h-4 accent-indigo-500 rounded" />
+            <input id="setupHasPlants" type="checkbox" class="w-4 h-4 accent-[#6855F5] rounded" />
           </label>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <label class="text-xs font-semibold uppercase tracking-wider text-gray-400">Moradores</label>
+            <label class="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">Moradores</label>
             <select id="setupMemberCount" onchange="renderSetupMembers()" class="input-dark rounded-lg px-2.5 py-1 text-xs">
               <option value="1">1 pessoa</option>
               <option value="2" selected>2 pessoas</option>
@@ -139,8 +146,8 @@
           <div id="setupMembersList" class="space-y-2.5"></div>
         </div>
 
-        <button onclick="finishOnboarding()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 rounded-xl transition shadow-lg shadow-indigo-600/20">
-          Criar Casa e Gerar Pré-lista
+        <button onclick="finishOnboarding()" class="w-full btn-primary text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-[#6855F5]/25">
+          Criar Casa e Gerar Rotina
         </button>
       </div>
     </div>
@@ -148,11 +155,11 @@
 
   <!-- WHO AM I PICKER -->
   <div id="profilePickerView" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md card rounded-3xl p-6 sm:p-8 text-center space-y-6 shadow-2xl">
+    <div class="w-full max-w-md card rounded-3xl p-6 sm:p-8 text-center space-y-6">
       <div>
-        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-2xl mx-auto mb-3">👋</div>
+        <div class="w-12 h-12 rounded-2xl bg-[#6855F5]/20 border border-[#6855F5]/40 flex items-center justify-center text-2xl mx-auto mb-3">💜</div>
         <h2 id="pickerHouseTitle" class="text-xl font-bold">Quem está usando este aparelho?</h2>
-        <p class="text-xs text-gray-400 mt-1">Seu painel inicial vai destacar suas tarefas primeiro</p>
+        <p class="text-xs text-[#94A3B8] mt-1">Seu painel inicial vai destacar suas tarefas primeiro</p>
       </div>
       <div id="pickerMembersGrid" class="grid grid-cols-1 gap-2.5"></div>
     </div>
@@ -163,134 +170,151 @@
     <header class="flex items-center justify-between gap-2 mb-5">
       <div>
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-lg">🏠</span>
-          <h1 id="headerHouseName" class="text-xl font-bold tracking-tight">Nossa Casa.</h1>
+          <h1 id="personalGreeting" class="text-xl sm:text-2xl font-bold tracking-tight">Olá, Manu! 💜</h1>
           <button id="activeUserBadge" onclick="openProfileSwitcher()" title="Trocar quem está usando" class="text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 transition hover:opacity-85"></button>
         </div>
-        <p id="headerDate" class="text-xs text-gray-400 mt-0.5"></p>
+        <p id="headerSubtitle" class="text-xs text-[#94A3B8] mt-0.5"></p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="notifHeaderBtn" onclick="handleNotificationButton()" title="Ativar ou testar notificações" class="card p-2 rounded-xl text-xs text-gray-300 hover:text-white transition">🔔</button>
-        <button onclick="pullFromCloud(true)" title="Sincronizar agora" class="card p-2 rounded-xl text-xs text-gray-300 hover:text-white transition">↻</button>
-        <button onclick="openTaskModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1">
+        <button id="notifHeaderBtn" onclick="handleNotificationButton()" title="Ativar ou testar notificações" class="card p-2.5 rounded-xl text-xs text-[#94A3B8] hover:text-white transition">🔔</button>
+        <button onclick="pullFromCloud(true)" title="Sincronizar agora" class="card p-2.5 rounded-xl text-xs text-[#94A3B8] hover:text-white transition">↻</button>
+        <button onclick="openTaskModal()" class="btn-primary text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl flex items-center gap-1">
           <span>+</span> Tarefa
         </button>
-        <button onclick="openSettingsModal()" title="Configurações" class="card p-2 rounded-xl text-gray-400 hover:text-white transition">⚙️</button>
       </div>
     </header>
 
-    <!-- BANNER DE PERMISSÃO DE NOTIFICAÇÃO -->
-    <div id="notifPromptBanner" class="hidden mb-4 card rounded-2xl p-3.5 border-l-4 border-l-indigo-500 flex items-center justify-between gap-3">
+    <!-- BANNER DE NOTIFICAÇÃO -->
+    <div id="notifPromptBanner" class="hidden mb-4 card rounded-2xl p-3.5 border-l-4 border-l-[#6855F5] flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <span class="text-lg">🔔</span>
         <div>
-          <p class="text-xs font-bold text-gray-100">Receber lembretes das tarefas?</p>
-          <p class="text-[11px] text-gray-400">Ative para receber avisos quando tarefas vencerem hoje ou atrasarem.</p>
+          <p class="text-xs font-bold text-[#F8FAFC]">Receber lembretes das tarefas?</p>
+          <p class="text-[11px] text-[#94A3B8]">Ative para receber avisos quando tarefas vencerem hoje ou atrasarem.</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="requestBrowserNotifications()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Ativar</button>
-        <button onclick="dismissNotifBanner()" class="text-gray-400 hover:text-white text-xs px-1.5">✕</button>
+        <button onclick="requestBrowserNotifications()" class="btn-primary text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Ativar</button>
+        <button onclick="dismissNotifBanner()" class="text-[#94A3B8] hover:text-white text-xs px-1.5">✕</button>
       </div>
     </div>
 
-    <!-- TAB 1: HOJE & A VENCER -->
-    <section id="tab-hoje" class="space-y-5">
+    <!-- ABA 1: INÍCIO -->
+    <section id="tab-inicio" class="space-y-5">
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div>
-          <h2 id="personalGreeting" class="text-base font-bold text-gray-100">Olá!</h2>
-          <p class="text-xs text-gray-400">Suas prioridades e tarefas compartilhadas da casa</p>
-        </div>
-        <div class="flex items-center gap-1.5 bg-[#1A1D26] p-1 rounded-xl border border-[#2A2F3D]">
-          <button id="viewMineBtn" onclick="setHomeScope('mine')" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition bg-indigo-600 text-white">Meu Painel</button>
-          <button id="viewAllBtn" onclick="setHomeScope('all')" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition text-gray-400 hover:text-white">Casa Toda</button>
+        <span id="homeScopeSubtitle" class="text-xs text-[#94A3B8]">Visão calma e organizada da casa</span>
+        <div class="flex items-center gap-1.5 bg-[#1B1E2B] p-1 rounded-xl border border-[#2A2F42]">
+          <button id="viewMineBtn" onclick="setHomeScope('mine')" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition bg-[#6855F5] text-white">Meu Painel</button>
+          <button id="viewAllBtn" onclick="setHomeScope('all')" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition text-[#94A3B8] hover:text-white">Casa Toda</button>
         </div>
       </div>
 
-      <div class="card rounded-2xl p-4 border-l-4 border-l-amber-500">
-        <div class="flex items-center justify-between mb-3">
+      <!-- 4 CARTÕES DE RESUMO -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="card rounded-2xl p-3.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Para hoje</p>
+          <p id="statTodayCount" class="text-2xl font-bold text-[#F8FAFC] mt-1">0</p>
+          <p id="statTodayHint" class="text-[11px] text-[#94A3B8] mt-0.5">pendentes hoje</p>
+        </div>
+        <div class="card rounded-2xl p-3.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Concluídas</p>
+          <p id="statDoneCount" class="text-2xl font-bold text-[#34D399] mt-1">0</p>
+          <p class="text-[11px] text-[#94A3B8] mt-0.5">no histórico</p>
+        </div>
+        <div class="card rounded-2xl p-3.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Atrasadas</p>
+          <p id="statOverdueCount" class="text-2xl font-bold text-[#FB7185] mt-1">0</p>
+          <p class="text-[11px] text-[#94A3B8] mt-0.5">sem pressão</p>
+        </div>
+        <div class="card rounded-2xl p-3.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Semana</p>
+          <p id="statWeekPct" class="text-2xl font-bold text-[#D88DB5] mt-1">0%</p>
+          <p id="statWeekFraction" class="text-[11px] text-[#94A3B8] mt-0.5">0/0 concluídas</p>
+        </div>
+      </div>
+
+      <!-- PROGRESSO DO DIA / SEMANA -->
+      <div class="card rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p id="todayProgressSummary" class="text-sm font-semibold text-[#F8FAFC]">Hoje você concluiu 0 de 0 tarefas.</p>
+          <span id="todayProgressPctBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#6855F5]/20 text-[#D88DB5]">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[#0F111A] overflow-hidden border border-[#2A2F42]">
+          <div id="todayProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #6855F5, #D88DB5);"></div>
+        </div>
+      </div>
+
+      <!-- PRÓXIMAS TAREFAS (LIMITADAS INICIALMENTE + VER TODAS) -->
+      <div class="card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span class="text-base">⏳</span>
-            <h2 class="text-sm font-bold text-amber-400 uppercase tracking-wider">A Vencer & Atrasadas</h2>
+            <span>✨</span>
+            <h2 class="text-sm font-bold text-[#F8FAFC]">Próximas tarefas</h2>
           </div>
-          <span id="dueSoonCount" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300">0</span>
+          <button id="toggleAllUpcomingBtn" onclick="toggleShowAllUpcoming()" class="text-xs font-semibold text-[#6855F5] hover:text-[#D88DB5] transition">
+            Ver todas
+          </button>
         </div>
-        <div id="dueSoonList" class="space-y-2"></div>
+        <div id="homeUpcomingList" class="space-y-2"></div>
       </div>
 
-      <div class="card rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400">Equilíbrio da Casa</h2>
-          <button id="busyModeBtn" onclick="toggleBusyMode()" class="text-xs px-2.5 py-1 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 transition">
+      <!-- PRÉVIA DE RECADOS RECENTES -->
+      <div class="card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span>💬</span>
+            <h2 class="text-sm font-bold text-[#F8FAFC]">Recados recentes</h2>
+          </div>
+          <button onclick="switchTab('recados')" class="text-xs font-semibold text-[#D88DB5] hover:opacity-85 transition">
+            Abrir mural →
+          </button>
+        </div>
+        <div id="homeNotesPreview" class="space-y-2"></div>
+      </div>
+
+      <!-- EQUILÍBRIO DA CASA + MODO DIA CORRIDO -->
+      <div class="card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">Equilíbrio da Casa</h2>
+            <p id="balanceSummaryText" class="text-[11px] text-[#94A3B8] mt-0.5">Divisão colaborativa entre moradores</p>
+          </div>
+          <button id="busyModeBtn" onclick="toggleBusyMode()" class="text-xs px-3 py-1.5 rounded-xl border border-[#2A2F42] text-[#F8FAFC] hover:bg-white/5 transition">
             ⚡ Modo Dia Corrido: OFF
           </button>
         </div>
         <div id="scoreboard" class="space-y-3"></div>
       </div>
-
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <h2 id="todaySectionTitle" class="text-sm font-bold text-gray-200">Minhas Próximas Tarefas</h2>
-          <span id="todayListCount" class="text-xs text-gray-400"></span>
-        </div>
-        <div id="todayTasksList" class="space-y-2.5"></div>
-      </div>
-
-      <div id="otherMembersSection" class="hidden pt-1">
-        <button onclick="toggleOtherTasks()" class="w-full card rounded-2xl px-4 py-3 flex items-center justify-between text-left hover:border-white/20 transition">
-          <div class="flex items-center gap-2">
-            <span class="text-sm">👀</span>
-            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Tarefas dos outros moradores</span>
-          </div>
-          <span id="otherMembersCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/5 text-gray-300">0</span>
-        </button>
-        <div id="otherMembersList" class="hidden space-y-2.5 mt-2.5"></div>
-      </div>
     </section>
 
-    <!-- TAB 2: CALENDÁRIO -->
-    <section id="tab-calendario" class="hidden space-y-4">
-      <div class="card rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-4">
-          <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-white/5 text-gray-400">◀</button>
-          <h2 id="calendarMonthLabel" class="text-base font-bold capitalize"></h2>
-          <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-white/5 text-gray-400">▶</button>
-        </div>
-        <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-gray-500 mb-2">
-          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
-        </div>
-        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
-      </div>
-
-      <div class="card rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h3 id="selectedDayTitle" class="text-sm font-bold text-gray-200">Tarefas do dia</h3>
-          <button onclick="openTaskModal(state.selectedDate)" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">+ Adicionar neste dia</button>
-        </div>
-        <div id="selectedDayTasks" class="space-y-2"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: ROTINA DA CASA -->
-    <section id="tab-rotina" class="hidden space-y-4">
+    <!-- ABA 2: TAREFAS -->
+    <section id="tab-tarefas" class="hidden space-y-4">
       <div class="card rounded-2xl p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <input id="searchTask" oninput="renderRoutine()" type="text" placeholder="Buscar tarefa ou cômodo..." class="flex-1 min-w-[180px] input-dark rounded-xl px-3 py-2 text-xs" />
-          <button onclick="openRoomsModal()" class="bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl transition">
-            🚪 Cômodos
+          <input id="searchTask" oninput="renderTasksTab()" type="text" placeholder="Buscar tarefa, cômodo ou móvel..." class="flex-1 min-w-[180px] input-dark rounded-xl px-3 py-2 text-xs" />
+          <button onclick="openRoomsModal()" class="bg-white/5 hover:bg-white/10 text-[#F8FAFC] border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl transition">
+            🏠 Cômodos & Móveis
           </button>
-          <button onclick="autoDistributeTasks()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold px-3 py-2 rounded-xl transition">
+          <button onclick="autoDistributeTasks()" class="bg-[#34D399]/15 hover:bg-[#34D399]/25 text-[#34D399] border border-[#34D399]/30 text-xs font-semibold px-3 py-2 rounded-xl transition">
             ⚖️ Distribuir
           </button>
         </div>
-        <div class="flex gap-2 overflow-x-auto pb-1">
-          <select id="filterMember" onchange="renderRoutine()" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <select id="filterMember" onchange="renderTasksTab()" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">
             <option value="all">Todos moradores</option>
           </select>
-          <select id="filterCategory" onchange="renderRoutine()" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">
+          <select id="filterCategory" onchange="renderTasksTab()" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">
             <option value="all">Todos cômodos</option>
           </select>
-          <select id="filterPriority" onchange="renderRoutine()" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">
+          <select id="filterFreq" onchange="renderTasksTab()" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="all">Todas frequências</option>
+            <option value="daily">Diária</option>
+            <option value="weekly">Semanal</option>
+            <option value="custom">Intervalo / Dias</option>
+            <option value="once">Única</option>
+          </select>
+          <select id="filterPriority" onchange="renderTasksTab()" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">
             <option value="all">Todas prioridades</option>
             <option value="Alta">Alta</option>
             <option value="Média">Média</option>
@@ -299,13 +323,160 @@
         </div>
       </div>
 
-      <div id="routineList" class="space-y-2.5"></div>
+      <!-- SEÇÃO HOJE -->
+      <div class="card rounded-2xl p-4 space-y-2.5">
+        <button onclick="toggleTaskGroup('today')" class="w-full flex items-center justify-between text-left">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#6855F5]"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#F8FAFC]">HOJE</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="groupCountToday" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#6855F5]/20 text-[#D88DB5]">0</span>
+            <span id="groupArrowToday" class="text-xs text-[#94A3B8]">▾</span>
+          </div>
+        </button>
+        <div id="groupListToday" class="space-y-2 pt-1"></div>
+      </div>
+
+      <!-- SEÇÃO PRÓXIMOS DIAS -->
+      <div class="card rounded-2xl p-4 space-y-2.5">
+        <button onclick="toggleTaskGroup('upcoming')" class="w-full flex items-center justify-between text-left">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#FBBF24]"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#F8FAFC]">PRÓXIMOS DIAS</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="groupCountUpcoming" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#FBBF24]/15 text-[#FBBF24]">0</span>
+            <span id="groupArrowUpcoming" class="text-xs text-[#94A3B8]">▾</span>
+          </div>
+        </button>
+        <div id="groupListUpcoming" class="space-y-2 pt-1"></div>
+      </div>
+
+      <!-- SEÇÃO ATRASADAS (RECOLHIDA INICIALMENTE) -->
+      <div class="card rounded-2xl p-4 space-y-2.5 border-l-4 border-l-[#FB7185]">
+        <button onclick="toggleTaskGroup('overdue')" class="w-full flex items-center justify-between text-left">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#FB7185]"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#FB7185]">ATRASADAS</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="groupCountOverdue" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#FB7185]/15 text-[#FB7185]">0</span>
+            <span id="groupArrowOverdue" class="text-xs text-[#94A3B8]">▸</span>
+          </div>
+        </button>
+        <div id="groupListOverdue" class="hidden space-y-2 pt-1"></div>
+      </div>
+
+      <!-- SEÇÃO CONCLUÍDAS -->
+      <div class="card rounded-2xl p-4 space-y-2.5">
+        <button onclick="toggleTaskGroup('completed')" class="w-full flex items-center justify-between text-left">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#34D399]"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#34D399]">CONCLUÍDAS</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="groupCountCompleted" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#34D399]/15 text-[#34D399]">0</span>
+            <span id="groupArrowCompleted" class="text-xs text-[#94A3B8]">▸</span>
+          </div>
+        </button>
+        <div id="groupListCompleted" class="hidden space-y-2 pt-1"></div>
+      </div>
     </section>
 
-    <!-- TAB 4: LISTA DE COMPRAS -->
-    <section id="tab-compras" class="hidden space-y-4">
+    <!-- ABA 3: CALENDÁRIO -->
+    <section id="tab-calendario" class="hidden space-y-4">
+      <div class="card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-white/5 text-[#94A3B8]">◀</button>
+          <h2 id="calendarMonthLabel" class="text-base font-bold capitalize"></h2>
+          <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-white/5 text-[#94A3B8]">▶</button>
+        </div>
+
+        <div class="flex flex-wrap gap-3 text-[11px] text-[#94A3B8] mb-3 px-1">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#6855F5]"></span> Programada / Recorrente</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#34D399]"></span> Concluída</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#FB7185]"></span> Atrasada</span>
+        </div>
+
+        <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-[#94A3B8] mb-2">
+          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div class="card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="selectedDayTitle" class="text-sm font-bold text-[#F8FAFC]">Tarefas do dia</h3>
+          <button onclick="openTaskModal(state.selectedDate)" class="text-xs text-[#6855F5] hover:text-[#D88DB5] font-semibold">+ Adicionar neste dia</button>
+        </div>
+        <div id="selectedDayTasks" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: RECADOS -->
+    <section id="tab-recados" class="hidden space-y-4">
       <div class="card rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-gray-200">Adicionar Item</h2>
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-[#F8FAFC]">Mural de Recados</h2>
+            <p class="text-xs text-[#94A3B8]">Chat doméstico rápido entre Manu e André</p>
+          </div>
+          <span id="unreadNotesBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-[#D88DB5]/20 text-[#D88DB5]">0 novos</span>
+        </div>
+
+        <div id="replyingToBanner" class="hidden bg-[#0F111A] border border-[#6855F5]/40 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+          <span id="replyingToText" class="text-[#94A3B8] truncate">Respondendo...</span>
+          <button onclick="clearReplyTarget()" class="text-[#FB7185] font-bold ml-2">✕</button>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="noteInput" type="text" placeholder="Escreva um recado para a casa..." class="flex-1 input-dark rounded-xl px-3.5 py-2.5 text-sm" onkeydown="if(event.key==='Enter') sendNote()" />
+          <button onclick="sendNote()" class="btn-primary text-white font-semibold px-4 rounded-xl text-xs shrink-0">Enviar</button>
+        </div>
+      </div>
+
+      <div id="notesList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ABA 5: PERFIL (INCLUI MINHA CASA, CÔMODOS/MÓVEIS, COMPRAS E CONFIGURAÇÕES) -->
+    <section id="tab-perfil" class="hidden space-y-4">
+      <div class="card rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="profileAvatarCircle" class="w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-bold bg-[#6855F5]/20 text-[#D88DB5]">💜</div>
+          <div>
+            <h2 id="profileMemberName" class="text-base font-bold text-[#F8FAFC]">Manu</h2>
+            <p id="profileHouseSubtitle" class="text-xs text-[#94A3B8]">Código da casa: ---</p>
+          </div>
+        </div>
+        <button onclick="openProfileSwitcher()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-[#F8FAFC] border border-white/10 transition">
+          Trocar usuário
+        </button>
+      </div>
+
+      <!-- SEÇÃO MINHA CASA (CÔMODOS + TODA A CASA + MÓVEIS) -->
+      <div class="card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">Minha Casa — Cômodos & Móveis</h3>
+            <p class="text-xs text-[#94A3B8]">Toque em um cômodo ou em "Toda a casa" para ver progresso e móveis</p>
+          </div>
+          <button onclick="openRoomsModal()" class="btn-primary text-white text-xs font-semibold px-3 py-2 rounded-xl">
+            + Gerenciar Cômodos e Móveis
+          </button>
+        </div>
+
+        <div id="roomsOverviewGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="roomDetailPanel" class="hidden bg-[#0F111A] border border-[#2A2F42] rounded-2xl p-4 space-y-3"></div>
+      </div>
+
+      <!-- LISTA DE COMPRAS PRESERVADA -->
+      <div class="card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[#F8FAFC]">🛒 Lista de Compras</h3>
+          <button onclick="clearCheckedShopping()" class="text-xs text-[#FB7185] hover:opacity-85 font-medium">Limpar comprados</button>
+        </div>
+
         <div class="flex flex-col sm:flex-row gap-2">
           <input id="shopName" type="text" placeholder="Ex: Carne moída, Pepsi Black..." class="flex-1 input-dark rounded-xl px-3.5 py-2.5 text-sm" onkeydown="if(event.key==='Enter') addShoppingItem()" />
           <div class="flex gap-2">
@@ -318,70 +489,97 @@
               <option value="Limpeza">Limpeza</option>
               <option value="Pet">Pet</option>
             </select>
-            <button onclick="addShoppingItem()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 rounded-xl text-sm">+</button>
+            <button onclick="addShoppingItem()" class="btn-primary text-white font-semibold px-4 rounded-xl text-sm">+</button>
           </div>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">⚡ Frequentes (1 clique para adicionar)</p>
-            <button onclick="saveCurrentToFrequent()" class="text-[11px] text-indigo-400 hover:text-indigo-300 font-semibold">+ Salvar digitado nos frequentes</button>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">⚡ Frequentes</p>
+            <button onclick="saveCurrentToFrequent()" class="text-[11px] text-[#6855F5] hover:text-[#D88DB5] font-semibold">+ Salvar digitado</button>
           </div>
           <div id="frequentChips" class="flex flex-wrap gap-1.5"></div>
         </div>
+
+        <span id="shoppingStats" class="block text-xs text-[#94A3B8]"></span>
+        <div id="shoppingList" class="space-y-3"></div>
       </div>
 
-      <div class="flex items-center justify-between px-1">
-        <span id="shoppingStats" class="text-xs text-gray-400"></span>
-        <button onclick="clearCheckedShopping()" class="text-xs text-rose-400 hover:text-rose-300 font-medium">Limpar comprados</button>
-      </div>
+      <!-- CONFIGURAÇÕES & BACKUP -->
+      <div class="card rounded-2xl p-4 space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2">Configurações da Casa</h3>
+        <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-[#0F111A] border border-[#2A2F42]">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#94A3B8]">Código da casa</p>
+            <p id="settingsHouseCode" class="text-sm font-mono font-bold text-[#D88DB5]"></p>
+          </div>
+          <button onclick="copyHouseCode()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#6855F5]/20 text-[#F8FAFC] border border-[#6855F5]/40">Copiar</button>
+        </div>
 
-      <div id="shoppingList" class="space-y-4"></div>
+        <button onclick="requestBrowserNotifications(true)" class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between">
+          <span id="settingsNotifStatusLabel">🔔 Ativar / Testar notificações no aparelho</span>
+          <span class="text-[#94A3B8]">→</span>
+        </button>
+        <button onclick="exportBackup()" class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between">
+          <span>📥 Exportar backup (.json)</span>
+          <span class="text-[#94A3B8]">→</span>
+        </button>
+        <button onclick="leaveDeviceHouse()" class="w-full py-2.5 px-4 rounded-xl bg-[#FB7185]/10 hover:bg-[#FB7185]/20 text-[#FB7185] text-xs font-semibold text-left flex items-center justify-between">
+          <span>↩️ Desvincular aparelho / Trocar de casa</span>
+          <span>→</span>
+        </button>
+      </div>
     </section>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 bg-[#1A1D26]/95 backdrop-blur-md border-t border-[#2A2F3D] z-40">
-    <div class="max-w-3xl mx-auto grid grid-cols-4 py-2">
-      <button onclick="switchTab('hoje')" data-tab="hoje" class="nav-btn flex flex-col items-center gap-1 py-1 text-indigo-400">
-        <span class="text-lg">🔥</span>
-        <span class="text-[11px] font-semibold">Hoje</span>
+  <!-- NOVO MENU INFERIOR (5 ABAS) -->
+  <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 bg-[#1B1E2B]/95 backdrop-blur-md border-t border-[#2A2F42] z-40">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 py-1.5">
+      <button onclick="switchTab('inicio')" data-tab="inicio" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-[#6855F5]">
+        <span class="text-base">🏡</span>
+        <span class="text-[10px] font-semibold">Início</span>
       </button>
-      <button onclick="switchTab('calendario')" data-tab="calendario" class="nav-btn flex flex-col items-center gap-1 py-1 text-gray-400">
-        <span class="text-lg">📅</span>
-        <span class="text-[11px] font-medium">Calendário</span>
+      <button onclick="switchTab('tarefas')" data-tab="tarefas" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-[#94A3B8]">
+        <span class="text-base">✅</span>
+        <span class="text-[10px] font-medium">Tarefas</span>
       </button>
-      <button onclick="switchTab('rotina')" data-tab="rotina" class="nav-btn flex flex-col items-center gap-1 py-1 text-gray-400">
-        <span class="text-lg">📋</span>
-        <span class="text-[11px] font-medium">Rotina</span>
+      <button onclick="switchTab('calendario')" data-tab="calendario" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-[#94A3B8]">
+        <span class="text-base">📅</span>
+        <span class="text-[10px] font-medium">Calendário</span>
       </button>
-      <button onclick="switchTab('compras')" data-tab="compras" class="nav-btn flex flex-col items-center gap-1 py-1 text-gray-400">
-        <span class="text-lg">🛒</span>
-        <span class="text-[11px] font-medium">Compras</span>
+      <button onclick="switchTab('recados')" data-tab="recados" class="nav-btn relative flex flex-col items-center gap-0.5 py-1 text-[#94A3B8]">
+        <span class="text-base">💬</span>
+        <span class="text-[10px] font-medium">Recados</span>
+        <span id="navUnreadDot" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-[#D88DB5]"></span>
+      </button>
+      <button onclick="switchTab('perfil')" data-tab="perfil" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-[#94A3B8]">
+        <span class="text-base">👤</span>
+        <span class="text-[10px] font-medium">Perfil</span>
       </button>
     </div>
   </nav>
 
   <!-- MODAL NOVA / EDITAR TAREFA -->
-  <div id="taskModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div id="taskModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-md card rounded-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="taskModalHeading" class="text-lg font-bold">Nova Tarefa</h3>
-        <button onclick="closeTaskModal()" class="text-gray-400 hover:text-white">✕</button>
+        <button onclick="closeTaskModal()" class="text-[#94A3B8] hover:text-white">✕</button>
       </div>
       <input type="hidden" id="editingTaskId" value="" />
       <div class="space-y-3">
         <div>
-          <label class="block text-xs text-gray-400 mb-1">Descrição da tarefa</label>
-          <input id="taskTitle" type="text" placeholder="Ex: Limpar fogão e bancada..." class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm" />
+          <label class="block text-xs text-[#94A3B8] mb-1">Título curto e específico</label>
+          <input id="taskTitle" type="text" placeholder="Ex: Aspirar, Limpeza pesada, Passar pano..." class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Cômodo / Categoria</label>
-            <select id="taskCategory" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs"></select>
+            <label class="block text-xs text-[#94A3B8] mb-1">Cômodo</label>
+            <select id="taskCategory" onchange="renderTaskFurnitureSelector()" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs"></select>
           </div>
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Prioridade</label>
+            <label class="block text-xs text-[#94A3B8] mb-1">Prioridade</label>
             <select id="taskPriority" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs">
               <option value="Alta">Alta</option>
               <option value="Média" selected>Média</option>
@@ -389,9 +587,22 @@
             </select>
           </div>
         </div>
+
+        <!-- MÓVEIS RELACIONADOS (OPCIONAL) -->
+        <div>
+          <label class="block text-xs text-[#94A3B8] mb-1.5">Móveis relacionados (opcional)</label>
+          <div id="taskFurnitureSelector" class="bg-[#0F111A] border border-[#2A2F42] rounded-xl p-2.5 max-h-36 overflow-y-auto space-y-2 text-xs"></div>
+        </div>
+
+        <!-- DESCRIÇÃO OPCIONAL -->
+        <div>
+          <label class="block text-xs text-[#94A3B8] mb-1">Descrição / Observações (opcional)</label>
+          <textarea id="taskDescription" rows="2" placeholder="Ex: Lavar o box, limpar os azulejos e higienizar o vaso..." class="w-full input-dark rounded-xl px-3.5 py-2 text-xs"></textarea>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Recorrência</label>
+            <label class="block text-xs text-[#94A3B8] mb-1">Frequência</label>
             <select id="taskFreq" onchange="toggleFreqOptions()" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs">
               <option value="1">Diária (1 dia)</option>
               <option value="3">A cada 3 dias</option>
@@ -404,102 +615,61 @@
             </select>
           </div>
           <div id="customDaysWrap" class="hidden">
-            <label class="block text-xs text-gray-400 mb-1">Intervalo (dias)</label>
+            <label class="block text-xs text-[#94A3B8] mb-1">Intervalo (dias)</label>
             <input id="taskCustomDays" type="number" min="1" value="5" class="w-full input-dark rounded-xl px-3 py-2.5 text-sm" />
           </div>
           <div id="dueDateWrap">
-            <label class="block text-xs text-gray-400 mb-1">Próximo vencimento</label>
+            <label class="block text-xs text-[#94A3B8] mb-1">Data de vencimento</label>
             <input id="taskDueDate" type="date" class="w-full input-dark rounded-xl px-3 py-2 text-xs" />
           </div>
         </div>
 
         <div id="weekdaysWrap" class="hidden">
-          <label class="block text-xs text-gray-400 mb-1.5">Repetir nos dias</label>
+          <label class="block text-xs text-[#94A3B8] mb-1.5">Repetir nos dias</label>
           <div class="grid grid-cols-7 gap-1" id="weekdayButtons">
-            <button type="button" data-day="0" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Dom</button>
-            <button type="button" data-day="1" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Seg</button>
-            <button type="button" data-day="2" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Ter</button>
-            <button type="button" data-day="3" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Qua</button>
-            <button type="button" data-day="4" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Qui</button>
-            <button type="button" data-day="5" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Sex</button>
-            <button type="button" data-day="6" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-gray-400">Sáb</button>
+            <button type="button" data-day="0" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-[#94A3B8]">Dom</button>
+            <button type="button" data-day="1" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-[#94A3B8]">Seg</button>
+            <button type="button" data-day="2" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-[#94A3B8]">Ter</button>
+            <button type="button" data-day="3" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-[#94A3B8]">Qua</button>
+            <button type="button" data-day="4" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-[#94A3B8]">Qui</button>
+            <button type="button" data-day="5" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-[#94A3B8]">Sex</button>
+            <button type="button" data-day="6" onclick="toggleWeekdayBtn(this)" class="wd-btn py-1.5 rounded-lg text-xs font-semibold border border-white/10 text-[#94A3B8]">Sáb</button>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs text-gray-400 mb-1">Responsável</label>
+          <label class="block text-xs text-[#94A3B8] mb-1">Responsável</label>
           <select id="taskAssignee" class="w-full input-dark rounded-xl px-3 py-2.5 text-xs"></select>
         </div>
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-2">
-        <button id="deleteTaskBtn" type="button" onclick="deleteEditingTask()" class="hidden py-2.5 px-3.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold">
+        <button id="deleteTaskBtn" type="button" onclick="deleteEditingTask()" class="hidden py-2.5 px-3.5 rounded-xl bg-[#FB7185]/15 hover:bg-[#FB7185]/25 text-[#FB7185] text-xs font-semibold">
           🗑️ Excluir
         </button>
         <div class="flex gap-2 flex-1 justify-end">
-          <button onclick="closeTaskModal()" class="py-2.5 px-4 rounded-xl border border-white/10 text-xs font-semibold text-gray-300">Cancelar</button>
-          <button onclick="saveTaskForm()" class="py-2.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Salvar</button>
+          <button onclick="closeTaskModal()" class="py-2.5 px-4 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Cancelar</button>
+          <button onclick="saveTaskForm()" class="py-2.5 px-5 rounded-xl btn-primary text-xs font-semibold text-white">Salvar</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL GERENCIAR CÔMODOS -->
-  <div id="roomsModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-md card rounded-3xl p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+  <!-- MODAL GERENCIAR CÔMODOS E MÓVEIS -->
+  <div id="roomsModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg card rounded-3xl p-6 space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Cômodos & Espaços</h3>
-        <button onclick="closeRoomsModal()" class="text-gray-400 hover:text-white">✕</button>
+        <h3 class="text-lg font-bold">Cômodos & Móveis</h3>
+        <button onclick="closeRoomsModal()" class="text-[#94A3B8] hover:text-white">✕</button>
       </div>
-      <p class="text-xs text-gray-400">Adicione, renomeie ou remova cômodos da sua casa.</p>
+      <p class="text-xs text-[#94A3B8]">Cadastre cômodos e os móveis reais de cada espaço. Remover um cômodo não apaga suas tarefas automaticamente.</p>
 
       <div class="flex gap-2">
-        <input id="newRoomNameInput" type="text" placeholder="Ex: Escritório, Quarto Hóspedes..." class="flex-1 input-dark rounded-xl px-3.5 py-2.5 text-sm" onkeydown="if(event.key==='Enter') addNewRoom()" />
-        <button onclick="addNewRoom()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 rounded-xl text-sm">+</button>
+        <input id="newRoomNameInput" type="text" placeholder="Novo cômodo (ex: Escritório, Varanda)..." class="flex-1 input-dark rounded-xl px-3.5 py-2.5 text-sm" onkeydown="if(event.key==='Enter') addNewRoom()" />
+        <button onclick="addNewRoom()" class="btn-primary text-white font-semibold px-4 rounded-xl text-sm">+ Cômodo</button>
       </div>
 
-      <div id="roomsManageList" class="space-y-2"></div>
-    </div>
-  </div>
-
-  <!-- MODAL CONFIGURAÇÕES -->
-  <div id="settingsModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-md card rounded-3xl p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Configurações da Casa</h3>
-        <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white">✕</button>
-      </div>
-
-      <div class="card rounded-xl p-3.5 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] uppercase tracking-wider text-gray-400">Código para convidar morador</p>
-          <p id="settingsHouseCode" class="text-base font-mono font-bold text-indigo-300 mt-0.5"></p>
-        </div>
-        <button onclick="copyHouseCode()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600/20 text-indigo-300 border border-indigo-500/30">Copiar</button>
-      </div>
-
-      <div class="space-y-2">
-        <button onclick="requestBrowserNotifications(true)" class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-semibold text-left flex items-center justify-between">
-          <span id="settingsNotifStatusLabel">🔔 Ativar / Testar notificações no aparelho</span>
-          <span>→</span>
-        </button>
-        <button onclick="closeSettingsModal(); openRoomsModal();" class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between">
-          <span>🚪 Gerenciar cômodos e espaços</span>
-          <span class="text-gray-400">→</span>
-        </button>
-        <button onclick="closeSettingsModal(); openProfileSwitcher();" class="w-full py-2.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-xs font-semibold text-left flex items-center justify-between">
-          <span>👤 Trocar morador deste aparelho</span>
-          <span>→</span>
-        </button>
-        <button onclick="exportBackup()" class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-left flex items-center justify-between">
-          <span>📥 Exportar backup (.json)</span>
-          <span class="text-gray-400">→</span>
-        </button>
-        <button onclick="leaveDeviceHouse()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold text-left flex items-center justify-between">
-          <span>↩️ Desvincular aparelho / Trocar de casa</span>
-          <span>→</span>
-        </button>
-      </div>
+      <div id="roomsManageList" class="space-y-3"></div>
     </div>
   </div>
 
@@ -512,19 +682,29 @@
     const DEVICE_USER_KEY = 'nossa_casa_sb_user_id';
     const LAST_NOTIF_AT_KEY = 'nossa_casa_last_notif_ts';
     const DISMISS_NOTIF_BANNER_KEY = 'nossa_casa_dismiss_notif_banner';
-    const PALETTE = ['#818CF8', '#34D399', '#FBBF24', '#F472B6', '#38BDF8', '#A78BFA'];
+    const PALETTE = ['#6855F5', '#34D399', '#D88DB5', '#FBBF24', '#38BDF8', '#FB7185'];
     const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const ALL_HOUSE_LABEL = 'Toda a casa';
+    const EMOJI_OPTIONS = ['💜', '👍', '❤️', '😂'];
 
     let setupExtraRooms = [];
     let realtimeChannel = null;
     let notifInterval = null;
+    let toastTimer = null;
 
     let state = {
       house: null,
-      rooms: [],
+      rooms: ['Quarto 1', 'Quarto 2', 'Banheiro', 'Sala', 'Cozinha', 'Lavanderia'],
+      furnitureByRoom: {},
       members: [],
       tasks: [],
       shopping: [],
+      notes: [],
+      replyTargetId: null,
+      selectedRoomDetail: null,
+      expandedTaskIds: new Set(),
+      showAllUpcoming: false,
+      collapsedGroups: { today: false, upcoming: false, overdue: true, completed: true },
       frequentItems: [
         { name: 'Peito de frango', qty: '1 kg', cat: 'Açougue' },
         { name: 'Carne moída', qty: '1 kg', cat: 'Açougue' },
@@ -537,7 +717,6 @@
       ],
       busyMode: false,
       homeScope: 'mine',
-      showOtherTasks: false,
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth(),
       selectedDate: toISODate(new Date())
@@ -545,7 +724,15 @@
 
     let currentMemberId = null;
 
-    // NOTIFICAÇÕES DO NAVEGADOR
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // NOTIFICAÇÕES
     function supportsNotifications() {
       return typeof window !== 'undefined' && 'Notification' in window;
     }
@@ -564,15 +751,12 @@
       const perm = Notification.permission;
       if (perm === 'granted') {
         banner.classList.add('hidden');
-        headerBtn.textContent = '🔔';
-        headerBtn.classList.add('border-emerald-500/40', 'text-emerald-300');
+        headerBtn.classList.add('border-[#34D399]/40', 'text-[#34D399]');
         if (settingsLabel) settingsLabel.textContent = '🔔 Notificações ativas (enviar teste)';
       } else if (perm === 'denied') {
         banner.classList.add('hidden');
-        headerBtn.textContent = '🔕';
         if (settingsLabel) settingsLabel.textContent = '🔕 Bloqueadas nas configurações do navegador';
       } else {
-        headerBtn.textContent = '🔔';
         const dismissed = localStorage.getItem(DISMISS_NOTIF_BANNER_KEY) === '1';
         banner.classList.toggle('hidden', dismissed);
         if (settingsLabel) settingsLabel.textContent = '🔔 Ativar notificações no aparelho';
@@ -587,15 +771,8 @@
     function sendNativeNotification(title, body) {
       if (!supportsNotifications() || Notification.permission !== 'granted') return;
       try {
-        const n = new Notification(title, {
-          body,
-          tag: 'nossa-casa-alert',
-          renotify: true
-        });
-        n.onclick = () => {
-          window.focus();
-          n.close();
-        };
+        const n = new Notification(title, { body, tag: 'plenos-2-alert', renotify: true });
+        n.onclick = () => { window.focus(); n.close(); };
       } catch (e) {
         console.warn('Falha ao exibir notificação:', e);
       }
@@ -603,7 +780,7 @@
 
     async function requestBrowserNotifications(sendTest = false) {
       if (!supportsNotifications()) {
-        return alert('Este navegador não suporta notificações. No iPhone, adicione o site à Tela de Início pelo Safari primeiro.');
+        return alert('Este navegador não suporta notificações. No iPhone, adicione à Tela de Início pelo Safari primeiro.');
       }
       if (Notification.permission === 'denied') {
         return alert('As notificações estão bloqueadas para este site nas configurações do navegador.');
@@ -611,21 +788,15 @@
       const perm = await Notification.requestPermission();
       updateNotificationUI();
       if (perm === 'granted') {
-        if (sendTest) {
-          sendNativeNotification('Nossa Casa 🏠', 'Notificações ativadas! Você receberá lembretes das tarefas vencendo.');
-        } else {
-          checkDueTaskNotifications(true);
-        }
+        if (sendTest) sendNativeNotification('Plenos 2.0 💜', 'Notificações ativadas! Você receberá lembretes das tarefas.');
+        else checkDueTaskNotifications(true);
       }
     }
 
     function handleNotificationButton() {
       if (!supportsNotifications()) return;
-      if (Notification.permission === 'granted') {
-        checkDueTaskNotifications(true, true);
-      } else {
-        requestBrowserNotifications(true);
-      }
+      if (Notification.permission === 'granted') checkDueTaskNotifications(true, true);
+      else requestBrowserNotifications(true);
     }
 
     function checkDueTaskNotifications(force = false, showEmptyToast = false) {
@@ -634,8 +805,7 @@
       if (!me) return;
 
       const lastTs = Number(localStorage.getItem(LAST_NOTIF_AT_KEY) || 0);
-      const fourHours = 4 * 60 * 60 * 1000;
-      if (!force && Date.now() - lastTs < fourHours) return;
+      if (!force && Date.now() - lastTs < 4 * 60 * 60 * 1000) return;
 
       const myUrgent = state.tasks.filter(t =>
         !t.completed &&
@@ -646,23 +816,21 @@
       if (myUrgent.length > 0) {
         localStorage.setItem(LAST_NOTIF_AT_KEY, String(Date.now()));
         const overdue = myUrgent.filter(t => diffDaysFromToday(t.dueDate) < 0).length;
-        const firstTitle = myUrgent[0].title;
         const summary = overdue > 0
-          ? `${myUrgent.length} tarefa(s) para hoje (${overdue} atrasada). Ex: ${firstTitle}`
-          : `${myUrgent.length} tarefa(s) vencendo hoje. Ex: ${firstTitle}`;
-        sendNativeNotification(`Nossa Casa • ${me.name}`, summary);
+          ? `${myUrgent.length} tarefa(s) para hoje (${overdue} atrasada). Ex: ${myUrgent[0].title}`
+          : `${myUrgent.length} tarefa(s) vencendo hoje. Ex: ${myUrgent[0].title}`;
+        sendNativeNotification(`Plenos 2.0 • ${me.name}`, summary);
       } else if (showEmptyToast) {
-        sendNativeNotification(`Nossa Casa • ${me.name}`, 'Tudo em dia por aqui! Nenhuma tarefa atrasada ou vencendo hoje 🎉');
+        sendNativeNotification(`Plenos 2.0 • ${me.name}`, 'Tudo tranquilo por aqui! Nenhuma tarefa urgente agora 💜');
       }
     }
 
     function startNotificationLoop() {
       if (notifInterval) clearInterval(notifInterval);
-      notifInterval = setInterval(() => {
-        checkDueTaskNotifications(false);
-      }, 30 * 60 * 1000);
+      notifInterval = setInterval(() => checkDueTaskNotifications(false), 30 * 60 * 1000);
     }
 
+    // DATAS & HELPERS
     function setSyncBadge(show) {
       document.getElementById('syncStatus').classList.toggle('hidden', !show);
     }
@@ -684,8 +852,7 @@
       for (let i = 1; i <= 7; i++) {
         const candidate = addDays(fromIso, i);
         const [y, m, d] = candidate.split('-').map(Number);
-        const dow = new Date(y, m - 1, d).getDay();
-        if (weekdays.includes(dow)) return candidate;
+        if (weekdays.includes(new Date(y, m - 1, d).getDay())) return candidate;
       }
       return addDays(fromIso, 7);
     }
@@ -697,22 +864,42 @@
       return Math.round((t2 - t1) / 86400000);
     }
 
+    function formatDateTimeBR(isoStr) {
+      if (!isoStr) return '';
+      const dt = new Date(isoStr);
+      if (Number.isNaN(dt.getTime())) return isoStr;
+      return dt.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
     function getCurrentMember() {
       return state.members.find(m => m.id === currentMemberId) || state.members[0] || null;
     }
 
-    // SUPABASE SYNC
+    function taskMatchesScope(t) {
+      const me = getCurrentMember();
+      if (!me || state.homeScope === 'all') return true;
+      return t.assigneeId === me.id || t.shared || !t.assigneeId;
+    }
+
+    // SUPABASE SYNC (PRESERVANDO ESTRUTURA E ADICIONANDO RECADOS / CAMPOS NOVOS)
     async function pullFromCloud(showIndicator = false) {
       const houseId = localStorage.getItem(DEVICE_HOUSE_ID_KEY);
       if (!houseId) return false;
 
       if (showIndicator) setSyncBadge(true);
       try {
-        const [{ data: houseRow, error: hErr }, { data: memRows }, { data: taskRows }, { data: shopRows }] = await Promise.all([
+        const [
+          { data: houseRow, error: hErr },
+          { data: memRows },
+          { data: taskRows },
+          { data: shopRows },
+          noteRes
+        ] = await Promise.all([
           sbClient.from('casas').select('*').eq('id', houseId).single(),
           sbClient.from('moradores').select('*').eq('casa_id', houseId),
           sbClient.from('tarefas').select('*').eq('casa_id', houseId),
-          sbClient.from('itens_compras').select('*').eq('casa_id', houseId)
+          sbClient.from('itens_compras').select('*').eq('casa_id', houseId),
+          sbClient.from('recados').select('*').eq('casa_id', houseId).order('created_at', { ascending: false })
         ]);
 
         if (hErr || !houseRow) {
@@ -727,15 +914,29 @@
           hasPet: houseRow.tem_pet,
           hasPlants: houseRow.tem_plantas
         };
-        state.rooms = Array.isArray(houseRow.comodos) && houseRow.comodos.length ? houseRow.comodos : ['Cozinha', 'Sala', 'Quarto', 'Banheiro'];
+
+        state.rooms = Array.isArray(houseRow.comodos) && houseRow.comodos.length
+          ? houseRow.comodos
+          : ['Quarto 1', 'Quarto 2', 'Banheiro', 'Sala', 'Cozinha', 'Lavanderia'];
+
+        state.furnitureByRoom = (houseRow.moveis_por_comodo && typeof houseRow.moveis_por_comodo === 'object')
+          ? houseRow.moveis_por_comodo
+          : {};
+
         if (Array.isArray(houseRow.itens_frequentes) && houseRow.itens_frequentes.length) {
           state.frequentItems = houseRow.itens_frequentes;
         }
+
         state.members = (memRows || []).map(m => ({ id: m.id, name: m.nome, color: m.cor }));
+
         state.tasks = (taskRows || []).map(t => ({
           id: t.id,
           title: t.titulo,
           category: t.categoria,
+          description: t.descricao || '',
+          furniture: Array.isArray(t.moveis) ? t.moveis : [],
+          history: Array.isArray(t.historico) ? t.historico : [],
+          comments: Array.isArray(t.comentarios) ? t.comentarios : [],
           priority: t.prioridade || 'Média',
           freqDays: t.freq_dias ?? 7,
           weekdays: Array.isArray(t.dias_semana) ? t.dias_semana : [],
@@ -745,6 +946,7 @@
           completed: !!t.concluida,
           lastDoneBy: t.ultima_vez || null
         }));
+
         state.shopping = (shopRows || []).map(s => ({
           id: s.id,
           name: s.nome,
@@ -752,6 +954,22 @@
           cat: s.categoria || 'Mercearia',
           checked: !!s.comprado
         }));
+
+        state.notes = (!noteRes.error && Array.isArray(noteRes.data))
+          ? noteRes.data.map(n => ({
+              id: n.id,
+              authorId: n.autor_id,
+              authorName: n.autor_nome || 'Morador',
+              authorColor: n.autor_cor || '#6855F5',
+              text: n.mensagem,
+              replyToId: n.reply_to_id || null,
+              replyPreview: n.reply_preview || null,
+              pinned: !!n.fixado,
+              reactions: (n.reacoes && typeof n.reacoes === 'object') ? n.reacoes : {},
+              readBy: Array.isArray(n.lido_por) ? n.lido_por : [],
+              createdAt: n.created_at
+            }))
+          : [];
 
         subscribeRealtime(houseId);
         return true;
@@ -764,18 +982,20 @@
     }
 
     function subscribeRealtime(houseId) {
-      if (realtimeChannel) {
-        sbClient.removeChannel(realtimeChannel);
-      }
+      if (realtimeChannel) sbClient.removeChannel(realtimeChannel);
       realtimeChannel = sbClient
-        .channel('house_' + houseId)
+        .channel('plenos2_house_' + houseId)
         .on('postgres_changes', { event: '*', schema: 'public', filter: `casa_id=eq.${houseId}` }, payload => {
           pullFromCloud(false).then(() => {
             if (state.house && currentMemberId) {
               populateSelects();
               renderAll();
-              if (document.hidden && payload.table === 'tarefas' && payload.new?.titulo) {
-                sendNativeNotification('Nossa Casa • Atualização', `Tarefa atualizada: ${payload.new.titulo}`);
+              if (document.hidden) {
+                if (payload.table === 'recados' && payload.new?.mensagem) {
+                  sendNativeNotification(`Recado de ${payload.new.autor_nome || 'Casa'}`, payload.new.mensagem);
+                } else if (payload.table === 'tarefas' && payload.new?.titulo) {
+                  sendNativeNotification('Plenos 2.0 • Tarefa', `Atualizada: ${payload.new.titulo}`);
+                }
               }
             }
           });
@@ -791,6 +1011,7 @@
         tem_pet: state.house.hasPet,
         tem_plantas: state.house.hasPlants,
         comodos: state.rooms,
+        moveis_por_comodo: state.furnitureByRoom,
         itens_frequentes: state.frequentItems
       }).eq('id', state.house.id);
       setSyncBadge(false);
@@ -803,6 +1024,10 @@
         casa_id: state.house.id,
         titulo: t.title,
         categoria: t.category,
+        descricao: t.description || '',
+        moveis: t.furniture || [],
+        historico: t.history || [],
+        comentarios: t.comments || [],
         prioridade: t.priority,
         freq_dias: t.freqDays,
         dias_semana: t.weekdays || [],
@@ -856,8 +1081,8 @@
     // ONBOARDING & JOIN
     function setSetupMode(mode) {
       const isCreate = mode === 'create';
-      document.getElementById('modeCreateBtn').className = `py-2 rounded-lg text-xs font-semibold transition ${isCreate ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
-      document.getElementById('modeJoinBtn').className = `py-2 rounded-lg text-xs font-semibold transition ${!isCreate ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
+      document.getElementById('modeCreateBtn').className = `py-2 rounded-lg text-xs font-semibold transition ${isCreate ? 'bg-[#6855F5] text-white' : 'text-[#94A3B8] hover:text-white'}`;
+      document.getElementById('modeJoinBtn').className = `py-2 rounded-lg text-xs font-semibold transition ${!isCreate ? 'bg-[#6855F5] text-white' : 'text-[#94A3B8] hover:text-white'}`;
       document.getElementById('createHouseForm').classList.toggle('hidden', !isCreate);
       document.getElementById('joinHouseForm').classList.toggle('hidden', isCreate);
     }
@@ -870,9 +1095,7 @@
       const { data: houseRow, error } = await sbClient.from('casas').select('*').eq('codigo', code).single();
       setSyncBadge(false);
 
-      if (error || !houseRow) {
-        return alert('Casa não encontrada com esse código. Confira e tente novamente.');
-      }
+      if (error || !houseRow) return alert('Casa não encontrada com esse código.');
 
       localStorage.setItem(DEVICE_HOUSE_ID_KEY, houseRow.id);
       localStorage.removeItem(DEVICE_USER_KEY);
@@ -883,30 +1106,24 @@
 
     function getSelectedSetupRooms() {
       const rooms = [];
-      if (document.getElementById('setupHasKitchen').checked) rooms.push('Cozinha');
-      if (document.getElementById('setupHasLiving').checked) rooms.push('Sala');
-      if (document.getElementById('setupHasBalcony').checked) rooms.push('Varanda');
-      if (document.getElementById('setupHasLaundry').checked) rooms.push('Lavanderia');
-
       const beds = Number(document.getElementById('setupBedrooms').value);
-      if (beds === 1) rooms.push('Quarto');
+      if (beds === 1) rooms.push('Quarto 1');
       else if (beds > 1) {
-        for (let i = 1; i <= beds; i++) {
-          rooms.push(i === 1 ? 'Quarto 1 (Casal)' : `Quarto ${i}`);
-        }
+        for (let i = 1; i <= beds; i++) rooms.push(`Quarto ${i}`);
       }
 
       const baths = Number(document.getElementById('setupBathrooms').value);
       if (baths === 1) rooms.push('Banheiro');
       else if (baths > 1) {
-        for (let i = 1; i <= baths; i++) {
-          rooms.push(`Banheiro ${i}`);
-        }
+        for (let i = 1; i <= baths; i++) rooms.push(`Banheiro ${i}`);
       }
 
-      setupExtraRooms.forEach(r => {
-        if (!rooms.includes(r)) rooms.push(r);
-      });
+      if (document.getElementById('setupHasLiving').checked) rooms.push('Sala');
+      if (document.getElementById('setupHasKitchen').checked) rooms.push('Cozinha');
+      if (document.getElementById('setupHasLaundry').checked) rooms.push('Lavanderia');
+      if (document.getElementById('setupHasBalcony').checked) rooms.push('Varanda');
+
+      setupExtraRooms.forEach(r => { if (!rooms.includes(r)) rooms.push(r); });
       return rooms;
     }
 
@@ -926,13 +1143,13 @@
 
     function updateSetupRoomPreview() {
       const rooms = getSelectedSetupRooms();
-      document.getElementById('setupRoomTotalBadge').textContent = `${rooms.length} espaços`;
+      document.getElementById('setupRoomTotalBadge').textContent = `${rooms.length} cômodos`;
       document.getElementById('setupRoomsChips').innerHTML = rooms.map(r => {
         const extraIdx = setupExtraRooms.indexOf(r);
         return `
-          <span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-white/5 text-gray-300 border border-white/10">
+          <span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-white/5 text-[#F8FAFC] border border-white/10">
             ${r}
-            ${extraIdx > -1 ? `<button type="button" onclick="removeSetupExtraRoom(${extraIdx})" class="text-rose-400 hover:text-rose-300 ml-1">✕</button>` : ''}
+            ${extraIdx > -1 ? `<button type="button" onclick="removeSetupExtraRoom(${extraIdx})" class="text-[#FB7185] ml-1">✕</button>` : ''}
           </span>
         `;
       }).join('');
@@ -961,79 +1178,56 @@
         const lower = room.toLowerCase();
         if (lower === 'cozinha') {
           base.push(
-            { title: 'Lavar louça e secar pia', cat: room, prio: 'Alta', freq: 1, offset: 0 },
-            { title: 'Tirar lixo orgânico e reciclável', cat: room, prio: 'Alta', freq: 2, offset: 0 },
-            { title: 'Limpar fogão e bancada', cat: room, prio: 'Média', freq: 3, offset: 1 },
-            { title: 'Limpar micro-ondas e airfryer', cat: room, prio: 'Média', freq: 7, offset: 3 },
-            { title: 'Limpar geladeira por dentro', cat: room, prio: 'Baixa', freq: 15, offset: 6 },
-            { title: 'Organizar despensa e conferir validades', cat: room, prio: 'Baixa', freq: 15, offset: 8 }
+            { title: 'Lavar louça', cat: room, prio: 'Alta', freq: 1, offset: 0, desc: 'Lavar louça, talheres e secar a pia.' },
+            { title: 'Tirar lixo', cat: room, prio: 'Alta', freq: 2, offset: 0, desc: 'Recolher lixo orgânico e reciclável.' },
+            { title: 'Limpar fogão', cat: room, prio: 'Média', freq: 3, offset: 1, desc: 'Limpar grades, bocas e bancada.' },
+            { title: 'Limpar geladeira', cat: room, prio: 'Baixa', freq: 15, offset: 6, desc: 'Higienizar prateleiras internas e conferir validades.' }
           );
         } else if (lower.startsWith('banheiro')) {
           base.push(
-            { title: `Lavar vaso sanitário e pia (${room})`, cat: room, prio: 'Alta', freq: 7, offset: 1 },
-            { title: `Lavar box e azulejos (${room})`, cat: room, prio: 'Média', freq: 15, offset: 4 },
-            { title: `Trocar toalhas de banho e rosto (${room})`, cat: room, prio: 'Média', freq: 7, offset: 2 },
-            { title: `Repor papel higiênico e sabonete (${room})`, cat: room, prio: 'Baixa', freq: 7, offset: 2 }
+            { title: 'Manter banheiro limpo', cat: room, prio: 'Média', freq: 4, offset: 1, desc: 'Higienização rápida de pia, espelho e piso.' },
+            { title: 'Passar pano', cat: room, prio: 'Média', freq: 7, offset: 2, desc: 'Passar pano úmido com desinfetante no piso.' },
+            { title: 'Limpeza pesada', cat: room, prio: 'Alta', freq: 20, offset: 5, desc: 'Lavar o box, limpar os azulejos, higienizar o vaso sanitário e limpar o ralo.' }
           );
         } else if (lower.startsWith('quarto')) {
-          const isMain = lower.includes('1') || lower === 'quarto';
-          if (isMain) {
-            base.push(
-              { title: `Trocar roupa de cama e fronhas (${room})`, cat: room, prio: 'Média', freq: 7, offset: 2 },
-              { title: `Aspirar e passar pano (${room})`, cat: room, prio: 'Média', freq: 7, offset: 3 },
-              { title: `Organizar guarda-roupa e gavetas (${room})`, cat: room, prio: 'Baixa', freq: 30, offset: 12 }
-            );
-          } else {
-            base.push(
-              { title: `Varrer / aspirar e tirar pó (${room})`, cat: room, prio: 'Baixa', freq: 7, offset: 4 },
-              { title: `Organizar bancada / armário (${room})`, cat: room, prio: 'Baixa', freq: 15, offset: 8 }
-            );
-          }
+          base.push(
+            { title: 'Trocar roupa de cama', cat: room, prio: 'Média', freq: 7, offset: 2, desc: 'Trocar lençóis, fronhas e cobreleito.' },
+            { title: 'Tirar pó', cat: room, prio: 'Baixa', freq: 7, offset: 3, desc: 'Passar pano seco/levemente úmido nos móveis.' },
+            { title: 'Guardar roupas', cat: room, prio: 'Média', freq: 3, offset: 1, desc: 'Dobrar e guardar peças limpas.' }
+          );
         } else if (lower === 'sala') {
           base.push(
-            { title: 'Varrer / aspirar sala', cat: room, prio: 'Média', freq: 3, offset: 1 },
-            { title: 'Passar pano no piso da sala', cat: room, prio: 'Média', freq: 7, offset: 3 },
-            { title: 'Tirar pó dos móveis e TV', cat: room, prio: 'Baixa', freq: 7, offset: 4 },
-            { title: 'Limpar vidros e janelas', cat: room, prio: 'Baixa', freq: 30, offset: 15 }
-          );
-        } else if (lower === 'varanda') {
-          base.push(
-            { title: 'Lavar varanda', cat: room, prio: 'Média', freq: 20, offset: 5 },
-            { title: 'Limpar vidro / grade da varanda', cat: room, prio: 'Baixa', freq: 30, offset: 14 }
+            { title: 'Tirar pó', cat: room, prio: 'Baixa', freq: 7, offset: 3, desc: 'Tirar pó de rack, estante e superfícies.' },
+            { title: 'Passar pano', cat: room, prio: 'Média', freq: 7, offset: 4, desc: 'Passar pano no piso da sala.' }
           );
         } else if (lower === 'lavanderia') {
           base.push(
-            { title: 'Lavar roupas do dia a dia', cat: room, prio: 'Alta', freq: 3, offset: 0 },
-            { title: 'Lavar roupas de cama e toalhas', cat: room, prio: 'Média', freq: 7, offset: 2 },
-            { title: 'Dobrar e guardar roupas secas', cat: room, prio: 'Média', freq: 3, offset: 1 },
-            { title: 'Limpar filtro da máquina de lavar', cat: room, prio: 'Baixa', freq: 30, offset: 14 }
+            { title: 'Lavar roupas', cat: room, prio: 'Alta', freq: 3, offset: 0, desc: 'Separar por cor e rodar máquina.' },
+            { title: 'Guardar roupas', cat: room, prio: 'Média', freq: 3, offset: 1, desc: 'Recolher, dobrar e guardar roupas secas.' }
           );
         } else {
-          base.push({ title: `Limpar e organizar ${room}`, cat: room, prio: 'Média', freq: 7, offset: 3 });
+          base.push({ title: 'Organizar armário', cat: room, prio: 'Baixa', freq: 15, offset: 5, desc: '' });
         }
       });
 
       if (hasPet) {
         base.push(
-          { title: 'Trocar água fresca da cachorra', cat: 'Pet', prio: 'Alta', freq: 1, offset: 0 },
-          { title: 'Colocar ração (manhã e noite)', cat: 'Pet', prio: 'Alta', freq: 1, offset: 0 },
-          { title: 'Trocar tapete higiênico / recolher necessidades', cat: 'Pet', prio: 'Alta', freq: 1, offset: 0 },
-          { title: 'Passeio diário com a cachorra', cat: 'Pet', prio: 'Alta', freq: 1, offset: 0 },
-          { title: 'Lavar comedouro e bebedouro', cat: 'Pet', prio: 'Média', freq: 3, offset: 1 },
-          { title: 'Lavar caminha e mantas do pet', cat: 'Pet', prio: 'Média', freq: 15, offset: 5 }
+          { title: 'Trocar água e ração', cat: 'Pet', prio: 'Alta', freq: 1, offset: 0, desc: 'Água fresca e porção diária.' },
+          { title: 'Trocar tapete higiênico', cat: 'Pet', prio: 'Alta', freq: 1, offset: 0, desc: 'Manter área limpa durante o dia.' }
         );
       }
 
       if (hasPlants) {
-        base.push(
-          { title: 'Regar plantas', cat: 'Plantas', prio: 'Média', freq: 3, offset: 1 },
-          { title: 'Podar folhas secas e adubar', cat: 'Plantas', prio: 'Baixa', freq: 15, offset: 7 }
-        );
+        base.push({ title: 'Regar plantas', cat: 'Plantas', prio: 'Média', freq: 3, offset: 1, desc: 'Verificar umidade da terra antes de regar.' });
       }
 
       return base.map(t => ({
         titulo: t.title,
         categoria: t.cat,
+        descricao: t.desc || '',
+        moveis: [],
+        historico: [],
+        comentarios: [],
         prioridade: t.prio,
         freq_dias: t.freq,
         dias_semana: [],
@@ -1066,12 +1260,13 @@
         tem_pet: hasPet,
         tem_plantas: hasPlants,
         comodos: allCategories,
+        moveis_por_comodo: {},
         itens_frequentes: state.frequentItems
       }).select().single();
 
       if (hErr || !createdHouse) {
         setSyncBadge(false);
-        return alert('Erro ao criar casa no Supabase: ' + (hErr?.message || 'verifique o SQL das tabelas.'));
+        return alert('Erro ao criar casa no Supabase: ' + (hErr?.message || 'verifique o SQL.'));
       }
 
       const memberInputs = [];
@@ -1107,7 +1302,7 @@
       initApp();
     }
 
-    // PROFILE PICKER
+    // PROFILE PICKER & INIT
     function openProfileSwitcher() {
       document.getElementById('onboardingView').classList.add('hidden');
       document.getElementById('mainApp').classList.add('hidden');
@@ -1116,12 +1311,12 @@
 
       document.getElementById('pickerHouseTitle').textContent = `${state.house.name} — Quem é você?`;
       document.getElementById('pickerMembersGrid').innerHTML = state.members.map(m => `
-        <button onclick="selectDeviceUser('${m.id}')" class="card card-hover rounded-2xl p-4 flex items-center justify-between transition">
+        <button onclick="selectDeviceUser('${m.id}')" class="card card-hover rounded-2xl p-4 flex items-center justify-between">
           <div class="flex items-center gap-3">
             <span class="w-4 h-4 rounded-full" style="background:${m.color}"></span>
             <span class="text-base font-bold" style="color:${m.color}">${m.name}</span>
           </div>
-          <span class="text-xs text-gray-400">Entrar →</span>
+          <span class="text-xs text-[#94A3B8]">Entrar →</span>
         </button>
       `).join('');
     }
@@ -1157,21 +1352,30 @@
       document.getElementById('bottomNav').classList.remove('hidden');
 
       const me = getCurrentMember();
-      document.getElementById('headerHouseName').textContent = state.house.name;
+      document.getElementById('personalGreeting').textContent = `Olá, ${me.name}! 💜`;
+      document.getElementById('headerSubtitle').textContent = `${state.house.name} • ${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+
       const badge = document.getElementById('activeUserBadge');
       badge.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${me.color}"></span> ${me.name} ▾`;
       badge.style.background = me.color + '22';
       badge.style.color = me.color;
       badge.style.border = `1px solid ${me.color}44`;
 
-      document.getElementById('headerDate').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-      document.getElementById('personalGreeting').textContent = `Olá, ${me.name}!`;
+      document.getElementById('profileMemberName').textContent = me.name;
+      document.getElementById('profileHouseSubtitle').textContent = `${state.house.name} • Código ${state.house.code}`;
+      document.getElementById('profileAvatarCircle').textContent = me.name.slice(0, 1).toUpperCase();
+      document.getElementById('settingsHouseCode').textContent = state.house.code;
 
       populateSelects();
       renderAll();
       updateNotificationUI();
       checkDueTaskNotifications(false);
       startNotificationLoop();
+    }
+
+    function getAllRoomOptions() {
+      const baseRooms = [...new Set([...(state.rooms || []), ...state.tasks.map(t => t.category).filter(c => c && c !== ALL_HOUSE_LABEL)])];
+      return [...baseRooms, ALL_HOUSE_LABEL];
     }
 
     function populateSelects() {
@@ -1185,7 +1389,7 @@
         tAss.innerHTML += `<option value="${m.id}">${m.name}</option>`;
       });
 
-      const allCats = [...new Set([...(state.rooms || []), ...state.tasks.map(t => t.category)])];
+      const allCats = getAllRoomOptions();
       const fCat = document.getElementById('filterCategory');
       const tCat = document.getElementById('taskCategory');
       fCat.innerHTML = `<option value="all">Todos cômodos</option>`;
@@ -1197,15 +1401,19 @@
     }
 
     function renderAll() {
-      renderHoje();
+      renderInicio();
+      renderTasksTab();
       renderCalendar();
-      renderRoutine();
+      renderNotes();
+      renderMyHouseOverview();
       renderShopping();
+      updateUnreadNotesIndicator();
     }
 
+    // BADGES & CARTÕES COMPACTOS EXPANSÍVEIS
     function getAssigneeBadge(task) {
       if (task.shared) {
-        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/20">👥 Todos</span>`;
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#D88DB5]/15 text-[#D88DB5] border border-[#D88DB5]/25">👥 Todos</span>`;
       }
       const m = state.members.find(x => x.id === task.assigneeId);
       if (m) {
@@ -1213,16 +1421,15 @@
           <span class="w-1.5 h-1.5 rounded-full" style="background:${m.color}"></span>${m.name}
         </span>`;
       }
-      return `<span class="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/5 text-gray-400 border border-white/10">A definir</span>`;
+      return `<span class="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/5 text-[#94A3B8] border border-white/10">A definir</span>`;
     }
 
-    function getPriorityBadge(prio) {
-      const map = {
-        'Alta': 'bg-rose-500/15 text-rose-300 border-rose-500/25',
-        'Média': 'bg-amber-500/15 text-amber-300 border-amber-500/25',
-        'Baixa': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
-      };
-      return `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${map[prio] || map['Média']}">${prio}</span>`;
+    function getPriorityDot(prio) {
+      const colors = { 'Alta': '#FB7185', 'Média': '#FBBF24', 'Baixa': '#34D399' };
+      const col = colors[prio] || '#FBBF24';
+      return `<span title="Prioridade ${prio}" class="inline-flex items-center gap-1 text-[11px] text-[#94A3B8]">
+        <span class="w-2 h-2 rounded-full" style="background:${col}"></span>${prio}
+      </span>`;
     }
 
     function getFreqLabel(t) {
@@ -1236,184 +1443,335 @@
       return `A cada ${days} dias`;
     }
 
+    function toggleExpandTask(taskId) {
+      if (state.expandedTaskIds.has(taskId)) state.expandedTaskIds.delete(taskId);
+      else state.expandedTaskIds.add(taskId);
+      renderInicio();
+      renderTasksTab();
+      renderCalendar();
+    }
+
     function taskCardHTML(t, showPostpone = true) {
       const diff = diffDaysFromToday(t.dueDate);
-      let dueLabel = `Vence em ${diff}d`;
-      let dueColor = 'text-gray-400';
-      if (diff < 0) { dueLabel = `Atrasada (${Math.abs(diff)}d)`; dueColor = 'text-rose-400 font-semibold'; }
-      else if (diff === 0) { dueLabel = 'Vence hoje'; dueColor = 'text-amber-400 font-semibold'; }
-      else if (diff === 1) { dueLabel = 'Amanhã'; dueColor = 'text-amber-300'; }
+      let dueLabel = `Em ${diff}d`;
+      let dueColor = 'text-[#94A3B8]';
+      if (diff < 0) { dueLabel = `Atrasada (${Math.abs(diff)}d)`; dueColor = 'text-[#FB7185] font-semibold'; }
+      else if (diff === 0) { dueLabel = 'Hoje'; dueColor = 'text-[#FBBF24] font-semibold'; }
+      else if (diff === 1) { dueLabel = 'Amanhã'; dueColor = 'text-[#D88DB5]'; }
 
+      const isExpanded = state.expandedTaskIds.has(t.id);
       const isUnassigned = !t.assigneeId && !t.shared;
+      const furnList = Array.isArray(t.furniture) ? t.furniture : [];
+      const histList = Array.isArray(t.history) ? t.history : [];
+      const commentsList = Array.isArray(t.comments) ? t.comments : [];
 
       return `
-        <div class="card card-hover rounded-2xl p-3.5 flex items-start gap-3 transition ${t.completed ? 'opacity-50' : ''}">
-          <button onclick="toggleComplete('${t.id}')" class="mt-0.5 w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition ${t.completed ? 'bg-emerald-500 border-emerald-500 text-black font-bold' : 'border-gray-500 hover:border-indigo-400'}">
-            ${t.completed ? '✓' : ''}
-          </button>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-start justify-between gap-2">
-              <p class="text-sm font-semibold leading-snug ${t.completed ? 'line-through text-gray-500' : 'text-gray-100'}">${t.title}</p>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${getPriorityBadge(t.priority)}
-                <button onclick="openEditTaskModal('${t.id}')" title="Editar ou excluir tarefa" class="text-xs px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white transition">✏️</button>
+        <div class="card card-hover rounded-2xl p-3 transition ${t.completed ? 'opacity-60' : ''}">
+          <div class="flex items-center gap-2.5">
+            <button onclick="event.stopPropagation(); toggleComplete('${t.id}')" title="Concluir tarefa" class="w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition ${t.completed ? 'bg-[#34D399] border-[#34D399] text-[#0F111A] font-bold' : 'border-[#94A3B8]/60 hover:border-[#6855F5]'}">
+              ${t.completed ? '✓' : ''}
+            </button>
+
+            <div onclick="toggleExpandTask('${t.id}')" class="flex-1 min-w-0 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-semibold truncate ${t.completed ? 'line-through text-[#94A3B8]' : 'text-[#F8FAFC]'}">${t.title}</p>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${getPriorityDot(t.priority)}
+                  <span class="text-[11px] text-[#94A3B8]">${isExpanded ? '▴' : '▾'}</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <span onclick="event.stopPropagation(); cycleAssignee('${t.id}')" title="Trocar responsável">${getAssigneeBadge(t)}</span>
+                <span class="text-[11px] text-[#94A3B8] bg-white/5 px-2 py-0.5 rounded-md">${t.category}</span>
+                <span class="text-[11px] text-[#D88DB5] bg-[#6855F5]/15 px-2 py-0.5 rounded-md">↻ ${getFreqLabel(t)}</span>
+                <span class="text-[11px] ${dueColor}">${dueLabel}</span>
+                ${commentsList.length > 0 ? `<span class="text-[11px] text-[#94A3B8]">💬 ${commentsList.length}</span>` : ''}
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 mt-2">
-              <button onclick="cycleAssignee('${t.id}')" title="Clique para trocar responsável">${getAssigneeBadge(t)}</button>
-              ${isUnassigned ? `<button onclick="claimTask('${t.id}')" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/25 transition">Pegar pra mim</button>` : ''}
-              <span class="text-[11px] text-gray-400 bg-white/5 px-2 py-0.5 rounded-md">${t.category}</span>
-              <span class="text-[11px] text-indigo-300/80 bg-indigo-500/10 px-2 py-0.5 rounded-md">↻ ${getFreqLabel(t)}</span>
-              <span class="text-[11px] ${dueColor}">${dueLabel}</span>
-            </div>
-            ${t.lastDoneBy ? `<p class="text-[11px] text-gray-500 mt-1.5">Última vez: ${t.lastDoneBy}</p>` : ''}
+
+            ${showPostpone && !t.completed ? `
+              <button onclick="event.stopPropagation(); postponeTask('${t.id}')" title="Adiar 1 dia" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[#94A3B8] hover:text-white shrink-0">+1d</button>
+            ` : ''}
           </div>
-          ${showPostpone && !t.completed ? `
-            <button onclick="postponeTask('${t.id}')" title="Adiar 1 dia" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 shrink-0">+1d</button>
+
+          ${isExpanded ? `
+            <div class="mt-3 pt-3 border-t border-[#2A2F42] space-y-3 text-xs">
+              ${t.description ? `
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] mb-1">Descrição</p>
+                  <p class="text-[#F8FAFC] whitespace-pre-line leading-relaxed bg-[#0F111A] p-2.5 rounded-xl border border-[#2A2F42]">${t.description}</p>
+                </div>
+              ` : `<p class="text-[#94A3B8] italic">Sem descrição detalhada.</p>`}
+
+              ${furnList.length > 0 ? `
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] mb-1">Móveis relacionados</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${furnList.map(f => `<span class="px-2 py-0.5 rounded-md bg-[#6855F5]/15 text-[#D88DB5] border border-[#6855F5]/30">${f}</span>`).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                ${isUnassigned ? `<button onclick="claimTask('${t.id}')" class="px-2.5 py-1 rounded-lg bg-[#6855F5]/20 text-[#F8FAFC] font-semibold">Pegar pra mim</button>` : ''}
+                <button onclick="openEditTaskModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[#F8FAFC] font-semibold">✏️ Editar tarefa</button>
+              </div>
+
+              <!-- HISTÓRICO -->
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] mb-1">Histórico</p>
+                ${t.lastDoneBy ? `<p class="text-[11px] text-[#34D399] mb-1">Última conclusão: ${t.lastDoneBy}</p>` : ''}
+                ${histList.length > 0 ? `
+                  <ul class="space-y-1 text-[11px] text-[#94A3B8]">
+                    ${histList.slice(0, 5).map(h => `<li>• ${h.by || 'Morador'} — ${h.date || ''}</li>`).join('')}
+                  </ul>
+                ` : (!t.lastDoneBy ? `<p class="text-[11px] text-[#94A3B8]">Sem conclusões registradas ainda.</p>` : '')}
+              </div>
+
+              <!-- COMENTÁRIOS NA TAREFA -->
+              <div class="space-y-2 pt-1">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Comentários</p>
+                <div class="space-y-1.5">
+                  ${commentsList.map(c => `
+                    <div class="bg-[#0F111A] border border-[#2A2F42] rounded-xl p-2">
+                      <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold" style="color:${c.color || '#D88DB5'}">${c.author || 'Morador'}</span>
+                        <span class="text-[#94A3B8]">${formatDateTimeBR(c.createdAt)}</span>
+                      </div>
+                      <p class="text-xs text-[#F8FAFC] mt-0.5">${c.text}</p>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="commentInput_${t.id}" type="text" placeholder="Escrever comentário..." class="flex-1 input-dark rounded-lg px-2.5 py-1.5 text-xs" onkeydown="if(event.key==='Enter') addTaskComment('${t.id}')" />
+                  <button onclick="addTaskComment('${t.id}')" class="btn-primary text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Comentar</button>
+                </div>
+              </div>
+            </div>
           ` : ''}
         </div>
       `;
     }
 
+    async function addTaskComment(taskId) {
+      const inp = document.getElementById(`commentInput_${taskId}`);
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      const t = state.tasks.find(x => x.id === taskId);
+      const me = getCurrentMember();
+      if (!t || !me) return;
+
+      if (!Array.isArray(t.comments)) t.comments = [];
+      t.comments.push({
+        id: 'cmt_' + Date.now(),
+        author: me.name,
+        color: me.color,
+        text,
+        createdAt: new Date().toISOString()
+      });
+
+      inp.value = '';
+      renderAll();
+      await upsertTaskCloud(t);
+      showToast('Comentário adicionado 💬');
+    }
+
+    // NOVA TELA INICIAL (INÍCIO)
     function setHomeScope(scope) {
       state.homeScope = scope;
-      document.getElementById('viewMineBtn').className = `text-xs font-semibold px-3 py-1.5 rounded-lg transition ${scope === 'mine' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
-      document.getElementById('viewAllBtn').className = `text-xs font-semibold px-3 py-1.5 rounded-lg transition ${scope === 'all' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`;
-      renderHoje();
+      document.getElementById('viewMineBtn').className = `text-xs font-semibold px-3 py-1.5 rounded-lg transition ${scope === 'mine' ? 'bg-[#6855F5] text-white' : 'text-[#94A3B8] hover:text-white'}`;
+      document.getElementById('viewAllBtn').className = `text-xs font-semibold px-3 py-1.5 rounded-lg transition ${scope === 'all' ? 'bg-[#6855F5] text-white' : 'text-[#94A3B8] hover:text-white'}`;
+      renderInicio();
     }
 
-    function toggleOtherTasks() {
-      state.showOtherTasks = !state.showOtherTasks;
-      document.getElementById('otherMembersList').classList.toggle('hidden', !state.showOtherTasks);
+    function toggleShowAllUpcoming() {
+      state.showAllUpcoming = !state.showAllUpcoming;
+      renderInicio();
     }
 
-    function renderHoje() {
+    function renderInicio() {
       const me = getCurrentMember();
       if (!me) return;
+
+      const scopedTasks = state.tasks.filter(taskMatchesScope);
+      const todayTasks = scopedTasks.filter(t => !t.completed && diffDaysFromToday(t.dueDate) === 0);
+      const overdueTasks = scopedTasks.filter(t => !t.completed && diffDaysFromToday(t.dueDate) < 0);
+
+      const totalCompletedCount = scopedTasks.reduce((acc, t) => {
+        const histCount = Array.isArray(t.history) ? t.history.length : 0;
+        if (histCount > 0) return acc + histCount;
+        return acc + (t.completed || t.lastDoneBy ? 1 : 0);
+      }, 0);
+
+      const weekTotal = Math.max(scopedTasks.length, totalCompletedCount + scopedTasks.filter(t => !t.completed).length, 1);
+      const weekPct = Math.min(100, Math.round((totalCompletedCount / weekTotal) * 100));
+
+      document.getElementById('statTodayCount').textContent = todayTasks.length;
+      document.getElementById('statDoneCount').textContent = totalCompletedCount;
+      document.getElementById('statOverdueCount').textContent = overdueTasks.length;
+      document.getElementById('statWeekPct').textContent = `${weekPct}%`;
+      document.getElementById('statWeekFraction').textContent = `${totalCompletedCount}/${weekTotal} concluídas`;
+
+      const todayISO = toISODate(new Date());
+      const doneTodayCount = scopedTasks.reduce((acc, t) => {
+        const histToday = (t.history || []).filter(h => h.date === todayISO).length;
+        return acc + histToday;
+      }, 0);
+      const todayGoalTotal = doneTodayCount + todayTasks.length;
+      const dayPct = todayGoalTotal > 0 ? Math.min(100, Math.round((doneTodayCount / todayGoalTotal) * 100)) : 100;
+
+      document.getElementById('todayProgressSummary').textContent = `Hoje você concluiu ${doneTodayCount} de ${todayGoalTotal} tarefas.`;
+      document.getElementById('todayProgressPctBadge').textContent = `${dayPct}%`;
+      document.getElementById('todayProgressBar').style.width = `${dayPct}%`;
+
+      // PRÓXIMAS TAREFAS (SEM EXIBIR LISTA ENORME DE ATRASOS LOGO DE CARA)
       const prioOrder = { 'Alta': 1, 'Média': 2, 'Baixa': 3 };
-      let active = state.tasks.filter(t => !t.completed);
-      if (state.busyMode) {
-        active = active.filter(t => t.priority === 'Alta' || diffDaysFromToday(t.dueDate) <= 0);
-      }
-
-      const isMineOrOpen = t => t.assigneeId === me.id || t.shared || !t.assigneeId;
-      const visibleTasks = state.homeScope === 'mine' ? active.filter(isMineOrOpen) : active;
-      const otherTasks = state.homeScope === 'mine' ? active.filter(t => t.assigneeId && t.assigneeId !== me.id && !t.shared) : [];
-
-      const dueSoon = visibleTasks
-        .filter(t => diffDaysFromToday(t.dueDate) <= 2)
+      let upcoming = scopedTasks
+        .filter(t => !t.completed && diffDaysFromToday(t.dueDate) >= 0)
         .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || prioOrder[a.priority] - prioOrder[b.priority]);
 
-      document.getElementById('dueSoonCount').textContent = dueSoon.length;
-      document.getElementById('dueSoonList').innerHTML = dueSoon.length
-        ? dueSoon.slice(0, 6).map(t => taskCardHTML(t, true)).join('')
-        : `<p class="text-xs text-gray-400 py-2">Nenhuma tarefa urgente vencendo agora 🎉</p>`;
+      if (state.busyMode) {
+        upcoming = upcoming.filter(t => t.priority === 'Alta' || diffDaysFromToday(t.dueDate) === 0);
+      }
 
-      const totalAssigned = state.tasks.filter(t => t.assigneeId).length || 1;
-      document.getElementById('scoreboard').innerHTML = state.members.map(m => {
-        const count = state.tasks.filter(t => t.assigneeId === m.id && !t.completed).length;
-        const pct = Math.min(100, Math.round((count / totalAssigned) * 100));
-        return `
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="font-semibold" style="color:${m.color}">${m.name} ${m.id === me.id ? '(você)' : ''}</span>
-              <span class="text-gray-400">${count} pendentes</span>
+      const shownUpcoming = state.showAllUpcoming ? upcoming : upcoming.slice(0, 4);
+      document.getElementById('toggleAllUpcomingBtn').textContent = upcoming.length > 4
+        ? (state.showAllUpcoming ? 'Mostrar menos' : `Ver todas (${upcoming.length})`)
+        : 'Ver todas';
+
+      document.getElementById('homeUpcomingList').innerHTML = shownUpcoming.length
+        ? shownUpcoming.map(t => taskCardHTML(t, true)).join('')
+        : `<p class="text-xs text-[#94A3B8] py-2">Nenhuma tarefa pendente por aqui. Tudo leve! ✨</p>`;
+
+      // PRÉVIA DE RECADOS RECENTES
+      const previewNotes = state.notes.slice(0, 2);
+      document.getElementById('homeNotesPreview').innerHTML = previewNotes.length
+        ? previewNotes.map(n => `
+            <div class="bg-[#0F111A] border border-[#2A2F42] rounded-xl p-3 flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-[11px]">
+                  ${n.pinned ? '<span>📌</span>' : ''}
+                  <span class="font-bold" style="color:${n.authorColor}">${n.authorName}</span>
+                  <span class="text-[#94A3B8]">• ${formatDateTimeBR(n.createdAt)}</span>
+                </div>
+                <p class="text-xs text-[#F8FAFC] mt-1 truncate">${n.text}</p>
+              </div>
             </div>
-            <div class="w-full h-2 rounded-full bg-white/5 overflow-hidden">
-              <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${m.color}"></div>
+          `).join('')
+        : `<p class="text-xs text-[#94A3B8] py-1">Nenhum recado ainda. Deixe um oi no mural!</p>`;
+
+      renderBalancePanel();
+    }
+
+    // NOVO PAINEL DE EQUILÍBRIO DA CASA (COLABORATIVO, SEM COMPETIÇÃO)
+    function renderBalancePanel() {
+      const me = getCurrentMember();
+      if (!me) return;
+
+      const memberStats = state.members.map(m => {
+        const pending = state.tasks.filter(t => !t.completed && t.assigneeId === m.id).length;
+        const done = state.tasks.reduce((acc, t) => {
+          const hCount = (t.history || []).filter(h => h.memberId === m.id || h.by === m.name).length;
+          if (hCount > 0) return acc + hCount;
+          return acc + (t.completed && t.assigneeId === m.id ? 1 : 0);
+        }, 0);
+        return { ...m, pending, done };
+      });
+
+      const totalDoneAll = memberStats.reduce((sum, s) => sum + s.done, 0) || 1;
+      const totalPendingAll = memberStats.reduce((sum, s) => sum + s.pending, 0);
+      document.getElementById('balanceSummaryText').textContent = `${totalDoneAll} concluídas no total • ${totalPendingAll} pendentes atribuídas`;
+
+      document.getElementById('scoreboard').innerHTML = memberStats.map(s => {
+        const sharePct = Math.round((s.done / totalDoneAll) * 100);
+        return `
+          <div class="bg-[#0F111A] border border-[#2A2F42] rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold" style="color:${s.color}">${s.name} ${s.id === me.id ? '(você)' : ''}</span>
+              <span class="text-[#94A3B8]">${s.done} concluídas • ${s.pending} pendentes</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-2 rounded-full bg-[#1B1E2B] overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${sharePct}%; background:${s.color}"></div>
+              </div>
+              <span class="text-[11px] font-semibold text-[#94A3B8] w-9 text-right">${sharePct}%</span>
             </div>
           </div>
         `;
       }).join('');
-
-      const sorted = [...visibleTasks].sort((a, b) => prioOrder[a.priority] - prioOrder[b.priority] || a.dueDate.localeCompare(b.dueDate));
-      document.getElementById('todaySectionTitle').textContent = state.homeScope === 'mine' ? `Tarefas de ${me.name} & Compartilhadas` : 'Todas as Tarefas da Casa';
-      document.getElementById('todayListCount').textContent = `${sorted.length} pendentes`;
-      document.getElementById('todayTasksList').innerHTML = sorted.slice(0, 12).map(t => taskCardHTML(t, true)).join('');
-
-      const otherSec = document.getElementById('otherMembersSection');
-      if (state.homeScope === 'mine' && otherTasks.length > 0) {
-        otherSec.classList.remove('hidden');
-        document.getElementById('otherMembersCount').textContent = `${otherTasks.length} tarefas`;
-        document.getElementById('otherMembersList').innerHTML = otherTasks
-          .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-          .map(t => taskCardHTML(t, false)).join('');
-      } else {
-        otherSec.classList.add('hidden');
-      }
     }
 
-    function changeMonth(delta) {
-      state.calMonth += delta;
-      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
-      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
-      renderCalendar();
+    // ORGANIZAÇÃO DAS TAREFAS (HOJE, PRÓXIMOS DIAS, ATRASADAS, CONCLUÍDAS)
+    function toggleTaskGroup(key) {
+      state.collapsedGroups[key] = !state.collapsedGroups[key];
+      renderTasksTab();
     }
 
-    function renderCalendar() {
-      const label = new Date(state.calYear, state.calMonth, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-      document.getElementById('calendarMonthLabel').textContent = label;
-      const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
-      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
-      const grid = document.getElementById('calendarGrid');
-      grid.innerHTML = '';
-
-      for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div class="h-12"></div>`;
-
-      const todayISO = toISODate(new Date());
-      for (let d = 1; d <= daysInMonth; d++) {
-        const iso = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const dayTasks = state.tasks.filter(t => t.dueDate === iso && !t.completed);
-        const isSelected = iso === state.selectedDate;
-        const isToday = iso === todayISO;
-        const dots = dayTasks.slice(0, 4).map(t => {
-          const m = state.members.find(x => x.id === t.assigneeId);
-          const col = m ? m.color : (t.shared ? '#C084FC' : '#6B7280');
-          return `<span class="w-1.5 h-1.5 rounded-full" style="background:${col}"></span>`;
-        }).join('');
-
-        grid.innerHTML += `
-          <button onclick="selectCalDay('${iso}')" class="h-12 rounded-xl flex flex-col items-center justify-center gap-1 border transition ${isSelected ? 'bg-indigo-600/25 border-indigo-500 text-white' : isToday ? 'border-amber-500/50 bg-white/5' : 'border-transparent hover:bg-white/5'}">
-            <span class="text-xs font-semibold">${d}</span>
-            <div class="flex gap-0.5 h-1.5">${dots}</div>
-          </button>
-        `;
-      }
-
-      const [sy, sm, sd] = state.selectedDate.split('-');
-      document.getElementById('selectedDayTitle').textContent = `Tarefas em ${sd}/${sm}/${sy}`;
-      const list = state.tasks.filter(t => t.dueDate === state.selectedDate);
-      document.getElementById('selectedDayTasks').innerHTML = list.length
-        ? list.map(t => taskCardHTML(t, false)).join('')
-        : `<p class="text-xs text-gray-400 py-2">Nenhuma tarefa agendada para esta data.</p>`;
+    function matchesFreqFilter(t, filterVal) {
+      if (filterVal === 'all') return true;
+      if (filterVal === 'once') return (!t.weekdays || t.weekdays.length === 0) && (!t.freqDays || t.freqDays === 0);
+      if (filterVal === 'daily') return t.freqDays === 1 && (!t.weekdays || t.weekdays.length === 0);
+      if (filterVal === 'weekly') return t.freqDays === 7 && (!t.weekdays || t.weekdays.length === 0);
+      if (filterVal === 'custom') return (t.weekdays && t.weekdays.length > 0) || ![0, 1, 7].includes(t.freqDays);
+      return true;
     }
 
-    function selectCalDay(iso) {
-      state.selectedDate = iso;
-      renderCalendar();
-    }
-
-    function renderRoutine() {
+    function renderTasksTab() {
       const q = document.getElementById('searchTask').value.toLowerCase();
       const fMem = document.getElementById('filterMember').value;
       const fCat = document.getElementById('filterCategory').value;
+      const fFreq = document.getElementById('filterFreq').value;
       const fPrio = document.getElementById('filterPriority').value;
 
       const filtered = state.tasks.filter(t => {
-        if (q && !t.title.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q)) return false;
+        if (!taskMatchesScope(t)) return false;
+        const furnText = (t.furniture || []).join(' ').toLowerCase();
+        if (q && !t.title.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q) && !furnText.includes(q)) return false;
         if (fCat !== 'all' && t.category !== fCat) return false;
         if (fPrio !== 'all' && t.priority !== fPrio) return false;
+        if (!matchesFreqFilter(t, fFreq)) return false;
         if (fMem === 'unassigned' && (t.assigneeId || t.shared)) return false;
         if (fMem === 'shared' && !t.shared) return false;
         if (fMem !== 'all' && fMem !== 'unassigned' && fMem !== 'shared' && t.assigneeId !== fMem) return false;
         return true;
       });
 
-      document.getElementById('routineList').innerHTML = filtered.length
-        ? filtered.map(t => taskCardHTML(t, true)).join('')
-        : `<p class="text-xs text-gray-400 text-center py-6">Nenhuma tarefa encontrada com esses filtros.</p>`;
+      const groups = {
+        today: filtered.filter(t => !t.completed && diffDaysFromToday(t.dueDate) === 0),
+        upcoming: filtered.filter(t => !t.completed && diffDaysFromToday(t.dueDate) > 0),
+        overdue: filtered.filter(t => !t.completed && diffDaysFromToday(t.dueDate) < 0),
+        completed: filtered.filter(t => t.completed || (t.history && t.history.length > 0 && !t.completed && diffDaysFromToday(t.dueDate) > 0 && false))
+      };
+      groups.completed = filtered.filter(t => t.completed);
+
+      const mapIds = {
+        today: ['groupCountToday', 'groupListToday', 'groupArrowToday'],
+        upcoming: ['groupCountUpcoming', 'groupListUpcoming', 'groupArrowUpcoming'],
+        overdue: ['groupCountOverdue', 'groupListOverdue', 'groupArrowOverdue'],
+        completed: ['groupCountCompleted', 'groupListCompleted', 'groupArrowCompleted']
+      };
+
+      Object.keys(mapIds).forEach(key => {
+        const [cId, lId, aId] = mapIds[key];
+        const items = groups[key];
+        const isCollapsed = !!state.collapsedGroups[key];
+
+        document.getElementById(cId).textContent = items.length;
+        document.getElementById(aId).textContent = isCollapsed ? '▸' : '▾';
+        const listEl = document.getElementById(lId);
+        listEl.classList.toggle('hidden', isCollapsed);
+
+        if (!isCollapsed) {
+          listEl.innerHTML = items.length
+            ? items.map(t => taskCardHTML(t, key !== 'completed')).join('')
+            : `<p class="text-xs text-[#94A3B8] py-2">Nenhuma tarefa nesta seção.</p>`;
+        }
+      });
     }
 
+    // AÇÕES DE TAREFAS (PRESERVANDO RECORRÊNCIA, HISTÓRICO E RESPONSÁVEIS)
     async function cycleAssignee(taskId) {
       const t = state.tasks.find(x => x.id === taskId);
       if (!t) return;
@@ -1434,6 +1792,7 @@
       t.shared = false;
       renderAll();
       await upsertTaskCloud(t);
+      showToast('Tarefa atribuída a você 💜');
     }
 
     async function autoDistributeTasks() {
@@ -1455,6 +1814,7 @@
       });
       renderAll();
       for (const t of changed) await upsertTaskCloud(t);
+      showToast('Tarefas sem responsável distribuídas ⚖️');
     }
 
     async function toggleComplete(taskId) {
@@ -1462,25 +1822,30 @@
       if (!t) return;
       const me = getCurrentMember();
       const todayISO = toISODate(new Date());
+      const dateBR = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
       const isRecurring = (t.weekdays && t.weekdays.length > 0) || (t.freqDays && t.freqDays > 0);
 
+      if (!Array.isArray(t.history)) t.history = [];
+
       if (isRecurring) {
-        t.lastDoneBy = `${me ? me.name : 'Alguém'} (${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})`;
+        const stamp = `${me ? me.name : 'Morador'} (${dateBR})`;
+        t.lastDoneBy = stamp;
+        t.history.unshift({ by: me ? me.name : 'Morador', memberId: me?.id || null, date: todayISO, label: stamp });
         t.dueDate = (t.weekdays && t.weekdays.length > 0)
           ? getNextWeekdayDate(todayISO, t.weekdays)
           : addDays(todayISO, t.freqDays);
-        if (t.assigneeId && state.members.length > 1) {
-          const idx = state.members.findIndex(m => m.id === t.assigneeId);
-          t.assigneeId = state.members[(idx + 1) % state.members.length].id;
-        }
       } else {
         t.completed = !t.completed;
-        if (t.completed && me) {
-          t.lastDoneBy = `${me.name} (${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})`;
+        if (t.completed) {
+          const stamp = `${me ? me.name : 'Morador'} (${dateBR})`;
+          t.lastDoneBy = stamp;
+          t.history.unshift({ by: me ? me.name : 'Morador', memberId: me?.id || null, date: todayISO, label: stamp });
         }
       }
+
       renderAll();
       await upsertTaskCloud(t);
+      showToast('Tarefa concluída com sucesso! ✅');
     }
 
     async function postponeTask(taskId) {
@@ -1489,18 +1854,342 @@
       t.dueDate = addDays(t.dueDate, 1);
       renderAll();
       await upsertTaskCloud(t);
+      showToast('Adiada para o próximo dia (+1d)');
     }
 
     function toggleBusyMode() {
       state.busyMode = !state.busyMode;
       const btn = document.getElementById('busyModeBtn');
       btn.textContent = `⚡ Modo Dia Corrido: ${state.busyMode ? 'ON' : 'OFF'}`;
-      btn.classList.toggle('bg-amber-500/20', state.busyMode);
-      btn.classList.toggle('text-amber-300', state.busyMode);
-      renderHoje();
+      btn.classList.toggle('bg-[#FBBF24]/20', state.busyMode);
+      btn.classList.toggle('text-[#FBBF24]', state.busyMode);
+      renderInicio();
     }
 
-    // ROOMS MODAL
+    // CALENDÁRIO
+    function changeMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const label = new Date(state.calYear, state.calMonth, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('calendarMonthLabel').textContent = label;
+      const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div class="h-12"></div>`;
+
+      const todayISO = toISODate(new Date());
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayTasks = state.tasks.filter(t => t.dueDate === iso);
+        const isSelected = iso === state.selectedDate;
+        const isToday = iso === todayISO;
+
+        const dots = dayTasks.slice(0, 4).map(t => {
+          let col = '#6855F5';
+          if (t.completed) col = '#34D399';
+          else if (diffDaysFromToday(t.dueDate) < 0) col = '#FB7185';
+          else {
+            const m = state.members.find(x => x.id === t.assigneeId);
+            if (m) col = m.color;
+          }
+          return `<span class="w-1.5 h-1.5 rounded-full" style="background:${col}"></span>`;
+        }).join('');
+
+        grid.innerHTML += `
+          <button onclick="selectCalDay('${iso}')" class="h-12 rounded-xl flex flex-col items-center justify-center gap-1 border transition ${isSelected ? 'bg-[#6855F5]/25 border-[#6855F5] text-white' : isToday ? 'border-[#D88DB5]/60 bg-white/5' : 'border-transparent hover:bg-white/5'}">
+            <span class="text-xs font-semibold">${d}</span>
+            <div class="flex gap-0.5 h-1.5">${dots}</div>
+          </button>
+        `;
+      }
+
+      const [sy, sm, sd] = state.selectedDate.split('-');
+      document.getElementById('selectedDayTitle').textContent = `Tarefas em ${sd}/${sm}/${sy}`;
+      const list = state.tasks.filter(t => t.dueDate === state.selectedDate);
+      document.getElementById('selectedDayTasks').innerHTML = list.length
+        ? list.map(t => taskCardHTML(t, true)).join('')
+        : `<p class="text-xs text-[#94A3B8] py-2">Nenhuma tarefa agendada para esta data.</p>`;
+    }
+
+    function selectCalDay(iso) {
+      state.selectedDate = iso;
+      renderCalendar();
+    }
+
+    // MURAL DE RECADOS (CHAT DOMÉSTICO)
+    function updateUnreadNotesIndicator() {
+      const me = getCurrentMember();
+      if (!me) return;
+      const unread = state.notes.filter(n => n.authorId !== me.id && !(n.readBy || []).includes(me.id));
+      const dot = document.getElementById('navUnreadDot');
+      const badge = document.getElementById('unreadNotesBadge');
+      dot.classList.toggle('hidden', unread.length === 0);
+      if (unread.length > 0) {
+        badge.textContent = `${unread.length} novo(s)`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    async function markNotesAsRead() {
+      const me = getCurrentMember();
+      if (!me) return;
+      const toUpdate = state.notes.filter(n => n.authorId !== me.id && !(n.readBy || []).includes(me.id));
+      for (const n of toUpdate) {
+        n.readBy = [...(n.readBy || []), me.id];
+        await sbClient.from('recados').update({ lido_por: n.readBy }).eq('id', n.id);
+      }
+      updateUnreadNotesIndicator();
+    }
+
+    function setReplyNote(noteId) {
+      const n = state.notes.find(x => x.id === noteId);
+      if (!n) return;
+      state.replyTargetId = n.id;
+      document.getElementById('replyingToText').textContent = `Respondendo a ${n.authorName}: "${n.text}"`;
+      document.getElementById('replyingToBanner').classList.remove('hidden');
+      document.getElementById('noteInput').focus();
+    }
+
+    function clearReplyTarget() {
+      state.replyTargetId = null;
+      document.getElementById('replyingToBanner').classList.add('hidden');
+    }
+
+    async function sendNote() {
+      const inp = document.getElementById('noteInput');
+      const text = inp.value.trim();
+      const me = getCurrentMember();
+      if (!text || !me || !state.house?.id) return;
+
+      const replyObj = state.replyTargetId ? state.notes.find(x => x.id === state.replyTargetId) : null;
+      inp.value = '';
+      clearReplyTarget();
+
+      setSyncBadge(true);
+      const { data, error } = await sbClient.from('recados').insert({
+        casa_id: state.house.id,
+        autor_id: me.id,
+        autor_nome: me.name,
+        autor_cor: me.color,
+        mensagem: text,
+        reply_to_id: replyObj ? replyObj.id : null,
+        reply_preview: replyObj ? `${replyObj.authorName}: ${replyObj.text}` : null,
+        fixado: false,
+        reacoes: {},
+        lido_por: [me.id]
+      }).select().single();
+      setSyncBadge(false);
+
+      if (!error && data) {
+        state.notes.unshift({
+          id: data.id,
+          authorId: data.autor_id,
+          authorName: data.autor_nome,
+          authorColor: data.autor_cor,
+          text: data.mensagem,
+          replyToId: data.reply_to_id,
+          replyPreview: data.reply_preview,
+          pinned: !!data.fixado,
+          reactions: data.reacoes || {},
+          readBy: data.lido_por || [me.id],
+          createdAt: data.created_at
+        });
+        renderNotes();
+        renderInicio();
+      }
+    }
+
+    async function toggleNoteReaction(noteId, emoji) {
+      const n = state.notes.find(x => x.id === noteId);
+      const me = getCurrentMember();
+      if (!n || !me) return;
+
+      const list = Array.isArray(n.reactions[emoji]) ? [...n.reactions[emoji]] : [];
+      const idx = list.indexOf(me.id);
+      if (idx > -1) list.splice(idx, 1);
+      else list.push(me.id);
+
+      n.reactions[emoji] = list;
+      renderNotes();
+      await sbClient.from('recados').update({ reacoes: n.reactions }).eq('id', noteId);
+    }
+
+    async function togglePinNote(noteId) {
+      const n = state.notes.find(x => x.id === noteId);
+      if (!n) return;
+      n.pinned = !n.pinned;
+      renderNotes();
+      renderInicio();
+      await sbClient.from('recados').update({ fixado: n.pinned }).eq('id', noteId);
+    }
+
+    async function deleteOwnNote(noteId) {
+      const n = state.notes.find(x => x.id === noteId);
+      const me = getCurrentMember();
+      if (!n || !me || n.authorId !== me.id) return;
+      if (!confirm('Excluir este recado?')) return;
+      state.notes = state.notes.filter(x => x.id !== noteId);
+      renderNotes();
+      renderInicio();
+      await sbClient.from('recados').delete().eq('id', noteId);
+    }
+
+    function renderNotes() {
+      const me = getCurrentMember();
+      if (!me) return;
+
+      const ordered = [...state.notes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      document.getElementById('notesList').innerHTML = ordered.length
+        ? ordered.map(n => {
+            const isMine = n.authorId === me.id;
+            const isUnread = !isMine && !(n.readBy || []).includes(me.id);
+            return `
+              <div class="card rounded-2xl p-4 space-y-2 ${isUnread ? 'border-[#D88DB5]/60' : ''}">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    ${n.pinned ? `<span class="text-xs px-2 py-0.5 rounded-full bg-[#FBBF24]/15 text-[#FBBF24] font-semibold">📌 Fixado</span>` : ''}
+                    ${isUnread ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#D88DB5]/20 text-[#D88DB5] font-bold">Novo</span>` : ''}
+                    <span class="text-xs font-bold" style="color:${n.authorColor}">${n.authorName}</span>
+                    <span class="text-[11px] text-[#94A3B8]">${formatDateTimeBR(n.createdAt)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="togglePinNote('${n.id}')" title="Fixar / Desafixar" class="text-xs px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[#94A3B8]">📌</button>
+                    <button onclick="setReplyNote('${n.id}')" class="text-xs px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[#94A3B8]">Responder</button>
+                    ${isMine ? `<button onclick="deleteOwnNote('${n.id}')" title="Excluir recado" class="text-xs px-2 py-0.5 rounded bg-[#FB7185]/10 hover:bg-[#FB7185]/20 text-[#FB7185]">🗑️</button>` : ''}
+                  </div>
+                </div>
+
+                ${n.replyPreview ? `<p class="text-[11px] text-[#94A3B8] bg-[#0F111A] px-2.5 py-1.5 rounded-lg border-l-2 border-l-[#6855F5]">↩ ${n.replyPreview}</p>` : ''}
+                <p class="text-sm text-[#F8FAFC] leading-relaxed">${n.text}</p>
+
+                <div class="flex items-center gap-1.5 pt-1 flex-wrap">
+                  ${EMOJI_OPTIONS.map(em => {
+                    const count = (n.reactions?.[em] || []).length;
+                    const active = (n.reactions?.[em] || []).includes(me.id);
+                    return `
+                      <button onclick="toggleNoteReaction('${n.id}', '${em}')" class="text-xs px-2 py-0.5 rounded-full border transition ${active ? 'bg-[#6855F5]/25 border-[#6855F5] text-white' : 'bg-white/5 border-white/10 text-[#94A3B8] hover:text-white'}">
+                        ${em} ${count > 0 ? count : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-xs text-[#94A3B8] text-center py-8">Nenhum recado ainda. Comece enviando uma mensagem acima.</p>`;
+    }
+
+    // MINHA CASA: CÔMODOS, "TODA A CASA" E MÓVEIS OPCIONAIS
+    function renderMyHouseOverview() {
+      const roomsWithAll = [...state.rooms, ALL_HOUSE_LABEL];
+      document.getElementById('roomsOverviewGrid').innerHTML = roomsWithAll.map(room => {
+        const isAll = room === ALL_HOUSE_LABEL;
+        const relatedTasks = isAll ? state.tasks : state.tasks.filter(t => t.category === room || t.category === ALL_HOUSE_LABEL);
+        const pendingCount = relatedTasks.filter(t => !t.completed).length;
+        const doneCount = relatedTasks.filter(t => t.completed || (t.history && t.history.length > 0)).length;
+        const totalForPct = Math.max(relatedTasks.length, 1);
+        const pct = Math.min(100, Math.round((doneCount / totalForPct) * 100));
+        const furnCount = isAll
+          ? Object.values(state.furnitureByRoom || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0)
+          : (state.furnitureByRoom[room] || []).length;
+
+        const selected = state.selectedRoomDetail === room;
+        return `
+          <button onclick="selectRoomDetail('${encodeURIComponent(room)}')" class="text-left card card-hover rounded-2xl p-3.5 space-y-2 ${selected ? 'border-[#6855F5]' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-[#F8FAFC]">${isAll ? '✨ Toda a casa' : `🚪 ${room}`}</span>
+              <span class="text-xs font-semibold text-[#D88DB5]">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#0F111A] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pct}%; background:#6855F5;"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-[#94A3B8]">
+              <span>${pendingCount} pendentes</span>
+              <span>${furnCount} móvel(is)</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const panel = document.getElementById('roomDetailPanel');
+      if (!state.selectedRoomDetail) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const room = state.selectedRoomDetail;
+      const isAll = room === ALL_HOUSE_LABEL;
+      const roomTasks = isAll ? state.tasks : state.tasks.filter(t => t.category === room);
+      const pendingTasks = roomTasks.filter(t => !t.completed);
+      const doneTasks = roomTasks.filter(t => t.completed);
+      const nextCleanings = [...pendingTasks].sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 3);
+
+      const furnSectionHTML = isAll
+        ? Object.entries(state.furnitureByRoom || {}).map(([rName, list]) => Array.isArray(list) && list.length ? `
+            <div class="mb-2">
+              <p class="text-[11px] font-semibold text-[#94A3B8] mb-1">${rName}</p>
+              <div class="flex flex-wrap gap-1.5">${list.map(m => `<span class="text-xs px-2 py-0.5 rounded-lg bg-[#1B1E2B] text-[#F8FAFC] border border-[#2A2F42]">${m}</span>`).join('')}</div>
+            </div>
+          ` : '').join('') || `<p class="text-xs text-[#94A3B8]">Nenhum móvel cadastrado ainda.</p>`
+        : ((state.furnitureByRoom[room] || []).length
+            ? `<div class="flex flex-wrap gap-1.5">${(state.furnitureByRoom[room] || []).map(m => `<span class="text-xs px-2.5 py-1 rounded-lg bg-[#1B1E2B] text-[#F8FAFC] border border-[#2A2F42]">${m}</span>`).join('')}</div>`
+            : `<p class="text-xs text-[#94A3B8]">Nenhum móvel cadastrado neste cômodo.</p>`);
+
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-base font-bold text-[#F8FAFC]">${isAll ? 'Resumo geral: Toda a casa' : room}</h4>
+          <div class="flex items-center gap-2">
+            <button onclick="openTaskModal(null, '${encodeURIComponent(room)}')" class="btn-primary text-white text-xs font-semibold px-3 py-1.5 rounded-lg">+ Tarefa aqui</button>
+            <button onclick="state.selectedRoomDetail=null; renderMyHouseOverview();" class="text-xs text-[#94A3B8] hover:text-white">✕</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-[#1B1E2B] rounded-xl p-2 border border-[#2A2F42]">
+            <p class="text-sm font-bold text-[#FBBF24]">${pendingTasks.length}</p>
+            <p class="text-[10px] text-[#94A3B8]">Pendentes</p>
+          </div>
+          <div class="bg-[#1B1E2B] rounded-xl p-2 border border-[#2A2F42]">
+            <p class="text-sm font-bold text-[#34D399]">${doneTasks.length}</p>
+            <p class="text-[10px] text-[#94A3B8]">Concluídas</p>
+          </div>
+          <div class="bg-[#1B1E2B] rounded-xl p-2 border border-[#2A2F42]">
+            <p class="text-sm font-bold text-[#D88DB5]">${nextCleanings.length}</p>
+            <p class="text-[10px] text-[#94A3B8]">Próximas</p>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">Móveis cadastrados</p>
+          ${furnSectionHTML}
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">Próximas limpezas / tarefas</p>
+          ${nextCleanings.length
+            ? nextCleanings.map(t => `<div class="text-xs text-[#F8FAFC] py-1 border-b border-[#2A2F42]/60 flex justify-between"><span>• ${t.title}</span><span class="text-[#94A3B8]">${t.dueDate}</span></div>`).join('')
+            : `<p class="text-xs text-[#94A3B8]">Nenhuma limpeza pendente neste ambiente.</p>`}
+        </div>
+      `;
+    }
+
+    function selectRoomDetail(encodedRoom) {
+      const room = decodeURIComponent(encodedRoom);
+      state.selectedRoomDetail = state.selectedRoomDetail === room ? null : room;
+      renderMyHouseOverview();
+    }
+
+    // MODAL CÔMODOS E MÓVEIS
     function openRoomsModal() {
       renderRoomsManageList();
       document.getElementById('roomsModal').classList.remove('hidden');
@@ -1513,15 +2202,33 @@
     function renderRoomsManageList() {
       document.getElementById('roomsManageList').innerHTML = state.rooms.map((room, idx) => {
         const count = state.tasks.filter(t => t.category === room).length;
+        const furns = Array.isArray(state.furnitureByRoom[room]) ? state.furnitureByRoom[room] : [];
         return `
-          <div class="card rounded-xl p-3 flex items-center justify-between gap-2">
-            <div>
-              <p class="text-sm font-semibold text-gray-100">${room}</p>
-              <p class="text-[11px] text-gray-400">${count} tarefa(s) vinculada(s)</p>
+          <div class="bg-[#0F111A] border border-[#2A2F42] rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-sm font-bold text-[#F8FAFC]">${room}</p>
+                <p class="text-[11px] text-[#94A3B8]">${count} tarefa(s) vinculada(s) • ${furns.length} móvel(is)</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="renameRoom(${idx})" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[#F8FAFC]">Renomear</button>
+                <button onclick="deleteRoom(${idx})" class="text-xs px-2 py-1 rounded-lg bg-[#FB7185]/15 hover:bg-[#FB7185]/25 text-[#FB7185]">✕</button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="renameRoom(${idx})" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-gray-300">Renomear</button>
-              <button onclick="deleteRoom(${idx})" class="text-xs px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400">✕</button>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${furns.map((f, fIdx) => `
+                <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-[#1B1E2B] text-[#F8FAFC] border border-[#2A2F42]">
+                  ${f}
+                  <button onclick="editFurniture('${encodeURIComponent(room)}', ${fIdx})" title="Editar móvel" class="text-[10px] text-[#94A3B8] hover:text-white ml-0.5">✏️</button>
+                  <button onclick="deleteFurniture('${encodeURIComponent(room)}', ${fIdx})" title="Excluir móvel" class="text-[10px] text-[#FB7185]">✕</button>
+                </span>
+              `).join('')}
+            </div>
+
+            <div class="flex gap-1.5">
+              <input id="newFurnInput_${idx}" type="text" placeholder="Adicionar móvel em ${room}..." class="flex-1 input-dark rounded-lg px-2.5 py-1.5 text-xs" onkeydown="if(event.key==='Enter'){event.preventDefault(); addFurniture('${encodeURIComponent(room)}', ${idx});}" />
+              <button onclick="addFurniture('${encodeURIComponent(room)}', ${idx})" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#6855F5]/20 text-[#D88DB5] border border-[#6855F5]/40">+ Móvel</button>
             </div>
           </div>
         `;
@@ -1531,12 +2238,15 @@
     async function addNewRoom() {
       const inp = document.getElementById('newRoomNameInput');
       const name = inp.value.trim();
-      if (!name) return;
+      if (!name || name === ALL_HOUSE_LABEL) return;
       if (!state.rooms.includes(name)) {
         state.rooms.push(name);
+        if (!state.furnitureByRoom[name]) state.furnitureByRoom[name] = [];
         populateSelects();
         renderRoomsManageList();
+        renderAll();
         await syncHouseMeta();
+        showToast('Cômodo adicionado');
       }
       inp.value = '';
     }
@@ -1547,8 +2257,14 @@
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
       const clean = newName.trim();
       state.rooms[idx] = clean;
+
+      state.furnitureByRoom[clean] = state.furnitureByRoom[oldName] || [];
+      delete state.furnitureByRoom[oldName];
+
       const affected = state.tasks.filter(t => t.category === oldName);
       affected.forEach(t => t.category = clean);
+      if (state.selectedRoomDetail === oldName) state.selectedRoomDetail = clean;
+
       populateSelects();
       renderRoomsManageList();
       renderAll();
@@ -1558,28 +2274,114 @@
 
     async function deleteRoom(idx) {
       const room = state.rooms[idx];
-      const linkedTasks = state.tasks.filter(t => t.category === room);
-      const msg = linkedTasks.length > 0
-        ? `Remover o cômodo "${room}"? As ${linkedTasks.length} tarefa(s) dele também serão removidas.`
+      const linkedCount = state.tasks.filter(t => t.category === room).length;
+      const msg = linkedCount > 0
+        ? `Remover o cômodo "${room}"? As ${linkedCount} tarefa(s) existentes serão preservadas.`
         : `Remover o cômodo "${room}"?`;
       if (!confirm(msg)) return;
+
       state.rooms.splice(idx, 1);
-      state.tasks = state.tasks.filter(t => t.category !== room);
+      delete state.furnitureByRoom[room];
+      if (state.selectedRoomDetail === room) state.selectedRoomDetail = null;
+
       populateSelects();
       renderRoomsManageList();
       renderAll();
       await syncHouseMeta();
-      for (const t of linkedTasks) await deleteTaskCloud(t.id);
+      showToast('Cômodo removido (tarefas preservadas)');
     }
 
-    // SHOPPING
+    async function addFurniture(encodedRoom, idx) {
+      const room = decodeURIComponent(encodedRoom);
+      const inp = document.getElementById(`newFurnInput_${idx}`);
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!Array.isArray(state.furnitureByRoom[room])) state.furnitureByRoom[room] = [];
+      state.furnitureByRoom[room].push(val);
+      inp.value = '';
+      renderRoomsManageList();
+      renderMyHouseOverview();
+      await syncHouseMeta();
+    }
+
+    async function editFurniture(encodedRoom, fIdx) {
+      const room = decodeURIComponent(encodedRoom);
+      const list = state.furnitureByRoom[room] || [];
+      const current = list[fIdx];
+      const updated = prompt('Editar nome do móvel:', current);
+      if (!updated || !updated.trim()) return;
+      list[fIdx] = updated.trim();
+      renderRoomsManageList();
+      renderMyHouseOverview();
+      await syncHouseMeta();
+    }
+
+    async function deleteFurniture(encodedRoom, fIdx) {
+      const room = decodeURIComponent(encodedRoom);
+      const list = state.furnitureByRoom[room] || [];
+      list.splice(fIdx, 1);
+      renderRoomsManageList();
+      renderMyHouseOverview();
+      await syncHouseMeta();
+    }
+
+    // SELETOR OPCIONAL DE MÓVEIS NO MODAL DE TAREFA
+    function renderTaskFurnitureSelector(preselected = []) {
+      const cat = document.getElementById('taskCategory').value;
+      const wrap = document.getElementById('taskFurnitureSelector');
+
+      if (cat === ALL_HOUSE_LABEL) {
+        const groups = Object.entries(state.furnitureByRoom || {}).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
+        if (!groups.length) {
+          wrap.innerHTML = `<p class="text-[#94A3B8]">Nenhum móvel cadastrado ainda (opcional).</p>`;
+          return;
+        }
+        wrap.innerHTML = groups.map(([rName, arr]) => `
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] mb-1">${rName}</p>
+            <div class="flex flex-wrap gap-2">
+              ${arr.map(item => {
+                const label = `${rName} • ${item}`;
+                const checked = preselected.includes(item) || preselected.includes(label);
+                return `
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer bg-[#1B1E2B] px-2 py-1 rounded-lg border border-[#2A2F42]">
+                    <input type="checkbox" value="${label}" ${checked ? 'checked' : ''} class="task-furn-cb accent-[#6855F5]" />
+                    <span>${item}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const items = state.furnitureByRoom[cat] || [];
+      if (!items.length) {
+        wrap.innerHTML = `<p class="text-[#94A3B8]">Nenhum móvel cadastrado em "${cat}" (opcional).</p>`;
+        return;
+      }
+
+      wrap.innerHTML = `<div class="flex flex-wrap gap-2">` + items.map(item => {
+        const checked = preselected.includes(item);
+        return `
+          <label class="inline-flex items-center gap-1.5 cursor-pointer bg-[#1B1E2B] px-2.5 py-1 rounded-lg border border-[#2A2F42]">
+            <input type="checkbox" value="${item}" ${checked ? 'checked' : ''} class="task-furn-cb accent-[#6855F5]" />
+            <span>${item}</span>
+          </label>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    // SHOPPING (PRESERVADO + EXCLUSÃO INDIVIDUAL E DE FREQUENTES)
     function renderShopping() {
       document.getElementById('frequentChips').innerHTML = state.frequentItems.map((f, idx) => `
         <div class="inline-flex items-center rounded-lg bg-white/5 border border-white/10 overflow-hidden">
-          <button onclick="quickAddFrequent(${idx})" class="text-xs px-2.5 py-1 hover:bg-indigo-500/20 hover:text-indigo-300 transition">
+          <button onclick="quickAddFrequent(${idx})" class="text-xs px-2.5 py-1 hover:bg-[#6855F5]/20 hover:text-[#D88DB5] transition">
             + ${f.name}
           </button>
-          <button onclick="removeFrequentItem(${idx})" title="Remover dos frequentes" class="text-[10px] px-1.5 py-1 text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
+          <button onclick="removeFrequentItem(${idx})" title="Remover dos frequentes" class="text-[10px] px-1.5 py-1 text-[#94A3B8] hover:text-[#FB7185] transition">
             ✕
           </button>
         </div>
@@ -1591,27 +2393,25 @@
       const cats = [...new Set(state.shopping.map(i => i.cat))];
       const container = document.getElementById('shoppingList');
       if (!state.shopping.length) {
-        container.innerHTML = `<p class="text-xs text-gray-400 text-center py-6">Sua lista de compras está vazia.</p>`;
+        container.innerHTML = `<p class="text-xs text-[#94A3B8] text-center py-4">Sua lista de compras está vazia.</p>`;
         return;
       }
 
       container.innerHTML = cats.map(c => {
         const items = state.shopping.filter(i => i.cat === c);
         return `
-          <div class="card rounded-2xl p-3.5">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2.5">${c}</h3>
-            <div class="space-y-2">
+          <div class="bg-[#0F111A] border border-[#2A2F42] rounded-2xl p-3">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-[#D88DB5] mb-2">${c}</h4>
+            <div class="space-y-1.5">
               ${items.map(item => `
                 <div class="flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 gap-2 ${item.checked ? 'opacity-45' : ''}">
                   <div onclick="toggleShopItem('${item.id}')" class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
-                    <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${item.checked ? 'bg-emerald-500 border-emerald-500 text-black font-bold' : 'border-gray-500'}">${item.checked ? '✓' : ''}</span>
-                    <span class="text-sm truncate ${item.checked ? 'line-through text-gray-500' : 'text-gray-200'}">${item.name}</span>
+                    <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${item.checked ? 'bg-[#34D399] border-[#34D399] text-[#0F111A] font-bold' : 'border-[#94A3B8]'}">${item.checked ? '✓' : ''}</span>
+                    <span class="text-sm truncate ${item.checked ? 'line-through text-[#94A3B8]' : 'text-[#F8FAFC]'}">${item.name}</span>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-xs text-gray-400 font-mono bg-white/5 px-2 py-0.5 rounded">${item.qty}</span>
-                    <button onclick="deleteShoppingItem('${item.id}')" title="Excluir item" class="text-xs px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 transition">
-                      🗑️
-                    </button>
+                    <span class="text-xs text-[#94A3B8] font-mono bg-white/5 px-2 py-0.5 rounded">${item.qty}</span>
+                    <button onclick="deleteShoppingItem('${item.id}')" title="Excluir item" class="text-xs px-2 py-1 rounded-lg bg-[#FB7185]/10 hover:bg-[#FB7185]/25 text-[#FB7185] transition">🗑️</button>
                   </div>
                 </div>
               `).join('')}
@@ -1670,9 +2470,7 @@
     async function deleteShoppingItem(id) {
       state.shopping = state.shopping.filter(x => x.id !== id);
       renderShopping();
-      if (!String(id).startsWith('tmp_')) {
-        await deleteShopCloud(id);
-      }
+      if (!String(id).startsWith('tmp_')) await deleteShopCloud(id);
     }
 
     async function clearCheckedShopping() {
@@ -1682,35 +2480,38 @@
       for (const it of checkedItems) await deleteShopCloud(it.id);
     }
 
-    // NAVIGATION & TASK MODAL
+    // NAVEGAÇÃO (5 ABAS) & MODAL DE TAREFA
     function switchTab(tab) {
-      ['hoje', 'calendario', 'rotina', 'compras'].forEach(t => {
+      ['inicio', 'tarefas', 'calendario', 'recados', 'perfil'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.classList.toggle('text-indigo-400', active);
-        btn.classList.toggle('text-gray-400', !active);
+        btn.classList.toggle('text-[#6855F5]', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-[#94A3B8]', !active);
       });
+      if (tab === 'recados') markNotesAsRead();
+      if (tab === 'perfil') renderMyHouseOverview();
     }
 
     function resetWeekdayButtons(selected = []) {
       document.querySelectorAll('.wd-btn').forEach(btn => {
         const day = Number(btn.dataset.day);
         const active = selected.includes(day);
-        btn.classList.toggle('bg-indigo-600', active);
-        btn.classList.toggle('border-indigo-500', active);
+        btn.classList.toggle('bg-[#6855F5]', active);
+        btn.classList.toggle('border-[#6855F5]', active);
         btn.classList.toggle('text-white', active);
-        btn.classList.toggle('text-gray-400', !active);
+        btn.classList.toggle('text-[#94A3B8]', !active);
       });
     }
 
     function toggleWeekdayBtn(btn) {
-      const active = !btn.classList.contains('bg-indigo-600');
-      btn.classList.toggle('bg-indigo-600', active);
-      btn.classList.toggle('border-indigo-500', active);
+      const active = !btn.classList.contains('bg-[#6855F5]');
+      btn.classList.toggle('bg-[#6855F5]', active);
+      btn.classList.toggle('border-[#6855F5]', active);
       btn.classList.toggle('text-white', active);
-      btn.classList.toggle('text-gray-400', !active);
+      btn.classList.toggle('text-[#94A3B8]', !active);
     }
 
     function toggleFreqOptions() {
@@ -1719,18 +2520,21 @@
       document.getElementById('weekdaysWrap').classList.toggle('hidden', val !== 'weekdays');
     }
 
-    function openTaskModal(presetDate) {
+    function openTaskModal(presetDate, encodedPresetRoom) {
       document.getElementById('editingTaskId').value = '';
       document.getElementById('taskModalHeading').textContent = 'Nova Tarefa';
       document.getElementById('deleteTaskBtn').classList.add('hidden');
       document.getElementById('taskTitle').value = '';
-      document.getElementById('taskCategory').value = state.rooms[0] || 'Cozinha';
+      document.getElementById('taskDescription').value = '';
+      const roomToSelect = encodedPresetRoom ? decodeURIComponent(encodedPresetRoom) : (state.rooms[0] || ALL_HOUSE_LABEL);
+      document.getElementById('taskCategory').value = roomToSelect;
       document.getElementById('taskPriority').value = 'Média';
       document.getElementById('taskFreq').value = '7';
       document.getElementById('taskDueDate').value = presetDate || toISODate(new Date());
       document.getElementById('taskAssignee').value = currentMemberId || '';
       resetWeekdayButtons([]);
       toggleFreqOptions();
+      renderTaskFurnitureSelector([]);
       document.getElementById('taskModal').classList.remove('hidden');
     }
 
@@ -1741,6 +2545,7 @@
       document.getElementById('taskModalHeading').textContent = 'Editar Tarefa';
       document.getElementById('deleteTaskBtn').classList.remove('hidden');
       document.getElementById('taskTitle').value = t.title;
+      document.getElementById('taskDescription').value = t.description || '';
       document.getElementById('taskCategory').value = t.category;
       document.getElementById('taskPriority').value = t.priority;
       document.getElementById('taskDueDate').value = t.dueDate;
@@ -1758,6 +2563,7 @@
         resetWeekdayButtons([]);
       }
       toggleFreqOptions();
+      renderTaskFurnitureSelector(t.furniture || []);
       document.getElementById('taskModal').classList.remove('hidden');
     }
 
@@ -1770,15 +2576,17 @@
       if (!title) return;
       const editId = document.getElementById('editingTaskId').value;
       const category = document.getElementById('taskCategory').value;
+      const description = document.getElementById('taskDescription').value.trim();
       const priority = document.getElementById('taskPriority').value;
       const freqSel = document.getElementById('taskFreq').value;
       const dueDate = document.getElementById('taskDueDate').value || toISODate(new Date());
       const ass = document.getElementById('taskAssignee').value;
+      const selectedFurniture = [...document.querySelectorAll('.task-furn-cb:checked')].map(cb => cb.value);
 
       let freqDays = 0;
       let weekdays = [];
       if (freqSel === 'custom') freqDays = Number(document.getElementById('taskCustomDays').value || 1);
-      else if (freqSel === 'weekdays') weekdays = [...document.querySelectorAll('.wd-btn.bg-indigo-600')].map(b => Number(b.dataset.day));
+      else if (freqSel === 'weekdays') weekdays = [...document.querySelectorAll('.wd-btn.bg-\\[\\#6855F5\\]')].map(b => Number(b.dataset.day));
       else freqDays = Number(freqSel);
 
       let targetTask;
@@ -1787,6 +2595,8 @@
         if (targetTask) {
           targetTask.title = title;
           targetTask.category = category;
+          targetTask.description = description;
+          targetTask.furniture = selectedFurniture;
           targetTask.priority = priority;
           targetTask.freqDays = freqDays;
           targetTask.weekdays = weekdays;
@@ -1799,6 +2609,10 @@
           id: null,
           title,
           category,
+          description,
+          furniture: selectedFurniture,
+          history: [],
+          comments: [],
           priority,
           freqDays,
           weekdays,
@@ -1814,39 +2628,32 @@
       closeTaskModal();
       renderAll();
       if (targetTask) await upsertTaskCloud(targetTask);
+      showToast('Tarefa salva com sucesso 💜');
     }
 
     async function deleteEditingTask() {
       const editId = document.getElementById('editingTaskId').value;
       if (!editId) return;
-      if (!confirm('Excluir esta tarefa da rotina?')) return;
+      if (!confirm('Excluir esta tarefa?')) return;
       state.tasks = state.tasks.filter(x => x.id !== editId);
+      state.expandedTaskIds.delete(editId);
       closeTaskModal();
       renderAll();
       await deleteTaskCloud(editId);
-    }
-
-    function openSettingsModal() {
-      document.getElementById('settingsHouseCode').textContent = state.house?.code || '---';
-      updateNotificationUI();
-      document.getElementById('settingsModal').classList.remove('hidden');
-    }
-
-    function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.add('hidden');
+      showToast('Tarefa removida');
     }
 
     function copyHouseCode() {
       if (!state.house?.code) return;
       navigator.clipboard?.writeText(state.house.code);
-      alert(`Código ${state.house.code} copiado!`);
+      showToast(`Código ${state.house.code} copiado!`);
     }
 
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `nossa-casa-backup-${toISODate(new Date())}.json`;
+      a.download = `plenos-2-backup-${toISODate(new Date())}.json`;
       a.click();
     }
 
