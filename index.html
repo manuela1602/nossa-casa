@@ -171,7 +171,7 @@
           </div>
 
           <div class="flex gap-2">
-            <input id="setupCustomRoomInput" type="text" placeholder="Outro ambiente (ex: Escritório...)" class="flex-1 plenos-input rounded-2xl px-3 py-2 text-xs" onkeydown="if(event.key==='Enter'){event.preventDefault(); addSetupCustomRoom();}" />
+            <input id="setupCustomRoomInput" type="text" placeholder="Outro ambiente (ex: Escritório, Sala de jantar...)" class="flex-1 plenos-input rounded-2xl px-3 py-2 text-xs" onkeydown="if(event.key==='Enter'){event.preventDefault(); addSetupCustomRoom();}" />
             <button type="button" onclick="addSetupCustomRoom()" class="px-3 py-2 rounded-2xl bg-white/5 hover:bg-white/10 border border-[#282D40] text-xs font-semibold">+ Ambiente</button>
           </div>
           <div id="setupRoomsChips" class="flex flex-wrap gap-1.5"></div>
@@ -446,6 +446,14 @@
 
     <!-- ABA 3: ROTINA & MINHA CASA -->
     <section id="tab-rotina" class="hidden space-y-4">
+      <!-- PRÉ-EDIÇÃO / MODELOS PRONTOS PARA EVITAR REPETIÇÃO -->
+      <div class="plenos-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#D88DB5]">⚡ Pré-edição rápida (1 clique adiciona ou clique em ✎ para ajustar)</span>
+        </div>
+        <div id="presetsBar" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
       <div class="plenos-card rounded-2xl p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <input id="searchTask" oninput="renderRoutine()" type="text" placeholder="Buscar tarefa, descrição, cômodo ou móvel..." class="flex-1 min-w-[180px] plenos-input rounded-xl px-3 py-2 text-xs" />
@@ -602,7 +610,7 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs text-[#94A3B8] mb-1">Título curto da tarefa</label>
-          <input id="taskTitle" type="text" placeholder="Ex: Aspirar, Limpar bancada..." class="w-full plenos-input rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="taskTitle" type="text" placeholder="Ex: Aspirar, Passar pano..." class="w-full plenos-input rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
         <div>
           <label class="block text-xs text-[#94A3B8] mb-1">Descrição (opcional)</label>
@@ -611,7 +619,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-[#94A3B8] mb-1">Cômodo / Escopo</label>
-            <select id="taskCategory" onchange="renderFurnitureCheckboxes()" class="w-full plenos-input rounded-xl px-3 py-2.5 text-xs"></select>
+            <select id="taskCategory" onchange="onTaskCategoryChange()" class="w-full plenos-input rounded-xl px-3 py-2.5 text-xs"></select>
           </div>
           <div>
             <label class="block text-xs text-[#94A3B8] mb-1">Prioridade</label>
@@ -651,7 +659,7 @@
 
         <div id="customDaysWrap" class="hidden">
           <label class="block text-xs text-[#94A3B8] mb-1">Repetir a cada quantos dias?</label>
-          <input id="taskCustomDays" type="number" min="1" value="4" class="w-full plenos-input rounded-xl px-3 py-2 text-sm" />
+          <input id="taskCustomDays" type="number" min="1" value="5" class="w-full plenos-input rounded-xl px-3 py-2 text-sm" />
         </div>
 
         <div id="weekdaysWrap" class="hidden">
@@ -674,8 +682,8 @@
 
         <div class="space-y-2 pt-1">
           <label class="plenos-card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
-            <span class="text-xs font-medium text-[#F8FAFC]">🏠 Toda a casa</span>
-            <input id="taskAllHouse" type="checkbox" class="w-4 h-4 rounded" />
+            <span class="text-xs font-medium text-[#F8FAFC]">🏠 Toda a casa (todos os cômodos)</span>
+            <input id="taskAllHouse" type="checkbox" onchange="onTaskAllHouseToggle()" class="w-4 h-4 rounded" />
           </label>
           <label id="rotationOptionWrap" class="plenos-card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
             <span class="text-xs font-medium text-[#F8FAFC]">🔄 Revezar responsável ao concluir</span>
@@ -743,7 +751,7 @@
         <p class="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">Cômodos & Móveis</p>
         <p class="text-[11px] text-[#94A3B8]">Adicionar, editar ou remover cômodos e móveis não apaga tarefas existentes.</p>
         <div class="flex gap-2">
-          <input id="newRoomNameInput" type="text" placeholder="Novo cômodo (ex: Escritório)..." class="flex-1 plenos-input rounded-xl px-3.5 py-2 text-xs" onkeydown="if(event.key==='Enter') addNewRoom()" />
+          <input id="newRoomNameInput" type="text" placeholder="Novo cômodo (ex: Escritório, Sala de jantar)..." class="flex-1 plenos-input rounded-xl px-3.5 py-2 text-xs" onkeydown="if(event.key==='Enter') addNewRoom()" />
           <button onclick="addNewRoom()" class="btn-primary font-semibold px-4 rounded-xl text-xs">+</button>
         </div>
         <div id="roomsManageList" class="space-y-2.5"></div>
@@ -884,6 +892,120 @@
     const PALETTE = ['#6855F5', '#34D399', '#D88DB5', '#FBBF24', '#38BDF8', '#FB7185'];
     const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     const REACTION_EMOJIS = ['👍', '❤️', '😂', '✅'];
+
+    // PRÉ-EDIÇÃO / MODELOS MAPEADOS DA CASA
+    const TASK_PRESETS = [
+      {
+        label: 'Passar pano • Toda a casa • 5 em 5 • Revezamento',
+        title: 'Passar pano',
+        description: 'Passar pano na casa inteira de uma vez.',
+        category: 'Toda a casa',
+        furnitureList: [],
+        priority: 'Média',
+        freqDays: 5,
+        allHouse: true,
+        shared: false,
+        rotateOnDone: true,
+        preferMemberName: 'Manu'
+      },
+      {
+        label: 'Aspirar • Toda a casa',
+        title: 'Aspirar',
+        description: 'Aspirar todos os cômodos da casa.',
+        category: 'Toda a casa',
+        furnitureList: [],
+        priority: 'Média',
+        freqDays: 7,
+        allHouse: true,
+        shared: false,
+        rotateOnDone: true
+      },
+      {
+        label: 'Lavar o chão da cozinha • Cozinha',
+        title: 'Lavar o chão da cozinha',
+        description: 'Piso da cozinha que pode levar água.',
+        category: 'Cozinha',
+        furnitureList: [],
+        priority: 'Média',
+        freqDays: 7,
+        allHouse: false,
+        shared: false,
+        rotateOnDone: false
+      },
+      {
+        label: 'Limpar janelas • Toda a casa • 45 em 45',
+        title: 'Limpar janelas',
+        description: 'Janelas da casa inteira a cada 45 dias.',
+        category: 'Toda a casa',
+        furnitureList: [],
+        priority: 'Baixa',
+        freqDays: 45,
+        allHouse: true,
+        shared: false,
+        rotateOnDone: true
+      },
+      {
+        label: 'Arrumar bagunça • Toda a casa • Diária • Revezamento',
+        title: 'Arrumar bagunça',
+        description: 'Organização diária da bagunça da casa toda.',
+        category: 'Toda a casa',
+        furnitureList: [],
+        priority: 'Alta',
+        freqDays: 1,
+        allHouse: true,
+        shared: false,
+        rotateOnDone: true
+      },
+      {
+        label: 'Limpar e tirar pó dos móveis • Quarto 1 (Casal)',
+        title: 'Limpar e tirar pó dos móveis',
+        description: 'Móveis do Quarto 1 (Casal).',
+        category: 'Quarto 1 (Casal)',
+        furnitureList: [],
+        priority: 'Média',
+        freqDays: 7,
+        allHouse: false,
+        shared: false,
+        rotateOnDone: false,
+        preferMemberName: 'André'
+      },
+      {
+        label: 'Tirar pó e limpar escritório • Escrivaninha',
+        title: 'Tirar pó e limpar escritório',
+        description: 'Limpeza e pó do escritório e escrivaninha.',
+        category: 'Quarto 2 / Escritório',
+        furnitureList: ['Escrivaninha'],
+        priority: 'Média',
+        freqDays: 7,
+        allHouse: false,
+        shared: false,
+        rotateOnDone: false
+      },
+      {
+        label: 'Arrumar, tirar pó e limpar sala',
+        title: 'Arrumar, tirar pó e limpar sala',
+        description: 'Organização, pó e limpeza da sala.',
+        category: 'Sala de estar',
+        furnitureList: [],
+        priority: 'Média',
+        freqDays: 7,
+        allHouse: false,
+        shared: false,
+        rotateOnDone: false
+      },
+      {
+        label: 'Tirar pó e limpar sala de jantar',
+        title: 'Tirar pó e limpar sala de jantar',
+        description: 'Limpeza e pó da sala de jantar.',
+        category: 'Sala de jantar',
+        furnitureList: [],
+        priority: 'Média',
+        freqDays: 7,
+        allHouse: false,
+        shared: false,
+        rotateOnDone: false
+      }
+    ];
 
     let setupExtraRooms = [];
     let realtimeChannel = null;
@@ -1112,7 +1234,7 @@
 
       const myUrgent = state.tasks.filter(t =>
         !t.completed &&
-        (t.assigneeId === me.id || t.shared || t.allHouse) &&
+        (t.assigneeId === me.id || t.shared) &&
         diffDaysFromToday(t.dueDate) <= 0
       );
 
@@ -1627,38 +1749,44 @@
       rooms.forEach(room => {
         const lower = room.toLowerCase();
         if (lower === 'cozinha') {
-          tasks.push({ title: 'Lavar louça e organizar pia', category: room, prio: 'Alta', freq: 1, offset: 0 });
-          tasks.push({ title: 'Tirar lixo', category: room, prio: 'Alta', freq: 2, offset: 0 });
+          tasks.push({ title: 'Lavar louça e organizar pia', desc: '', category: room, prio: 'Alta', freq: 1, offset: 0, allHouse: false });
+          tasks.push({ title: 'Lavar o chão da cozinha', desc: 'Piso da cozinha que pode levar água.', category: room, prio: 'Média', freq: 7, offset: 1, allHouse: false });
         } else if (lower.startsWith('banheiro')) {
-          tasks.push({ title: `Limpar ${room}`, category: room, prio: 'Média', freq: 7, offset: 1 });
+          tasks.push({ title: `Limpar ${room}`, desc: '', category: room, prio: 'Média', freq: 7, offset: 1, allHouse: false });
         } else if (lower.startsWith('quarto')) {
-          tasks.push({ title: `Trocar roupa de cama (${room})`, category: room, prio: 'Média', freq: 7, offset: 2 });
+          tasks.push({ title: 'Limpar e tirar pó dos móveis', desc: '', category: room, prio: 'Média', freq: 7, offset: 1, allHouse: false });
         } else if (lower === 'sala') {
-          tasks.push({ title: 'Organizar e varrer sala', category: room, prio: 'Média', freq: 3, offset: 1 });
+          tasks.push({ title: 'Arrumar, tirar pó e limpar sala', desc: '', category: room, prio: 'Média', freq: 7, offset: 1, allHouse: false });
         } else if (lower === 'lavanderia') {
-          tasks.push({ title: 'Lavar e estender roupas', category: room, prio: 'Média', freq: 3, offset: 1 });
+          tasks.push({ title: 'Lavar e estender roupas', desc: '', category: room, prio: 'Média', freq: 3, offset: 1, allHouse: false });
         }
       });
 
+      tasks.push({ title: 'Arrumar bagunça', desc: 'Organização diária da bagunça.', category: 'Toda a casa', prio: 'Alta', freq: 1, offset: 0, allHouse: true, rotate: true });
+      tasks.push({ title: 'Aspirar', desc: 'Aspirar todos os cômodos.', category: 'Toda a casa', prio: 'Média', freq: 7, offset: 1, allHouse: true, rotate: true });
+      tasks.push({ title: 'Passar pano', desc: 'Passar pano na casa inteira.', category: 'Toda a casa', prio: 'Média', freq: 5, offset: 2, allHouse: true, rotate: true });
+
       if (hasPet && createPetTasks) {
         const label = petInfo.name ? `${petInfo.name}` : (petInfo.type || 'animal');
-        tasks.push({ title: `Água, alimentação e cuidados (${label})`, category: 'Pet', prio: 'Alta', freq: 1, offset: 0 });
+        tasks.push({ title: `Água, alimentação e cuidados (${label})`, desc: '', category: 'Pet', prio: 'Alta', freq: 1, offset: 0, allHouse: false });
       }
 
       if (hasPlants && createPlantTask && plantInfo.name) {
         tasks.push({
           title: `Cuidar de ${plantInfo.name}${plantInfo.location ? ` (${plantInfo.location})` : ''}`,
+          desc: '',
           category: 'Plantas',
           prio: 'Média',
           freq: Math.max(1, Number(plantInfo.freqDays) || 3),
-          offset: 1
+          offset: 1,
+          allHouse: false
         });
       }
 
       return tasks.map(t => ({
         titulo: t.title,
-        descricao: null,
-        categoria: t.cat,
+        descricao: t.desc || null,
+        categoria: t.category,
         movel: null,
         moveis: [],
         prioridade: t.prio,
@@ -1667,8 +1795,8 @@
         data_vencimento: addDays(today, t.offset),
         morador_id: null,
         compartilhada: false,
-        toda_casa: false,
-        revezar: false,
+        toda_casa: !!t.allHouse,
+        revezar: !!t.rotate,
         concluida: false,
         ultima_vez: null
       }));
@@ -1813,6 +1941,7 @@
       badge.style.border = `1px solid ${me.color}44`;
 
       populateSelects();
+      renderPresetsBar();
       renderAll();
       updateNotificationUI();
       checkDueTaskNotifications(false);
@@ -1829,7 +1958,7 @@
       const tAss = document.getElementById('taskAssignee');
       const evMem = document.getElementById('eventMember');
 
-      fMem.innerHTML = `<option value="all">Todos moradores</option><option value="unassigned">A definir</option><option value="shared">Todos juntos</option><option value="allHouse">Toda a casa</option>`;
+      fMem.innerHTML = `<option value="all">Todos moradores</option><option value="unassigned">A definir</option><option value="shared">Todos juntos</option>`;
       tAss.innerHTML = `<option value="">A definir</option><option value="shared">Todos juntos</option>`;
       evMem.innerHTML = `<option value="casa">Toda a casa</option>`;
 
@@ -1850,6 +1979,22 @@
       });
 
       renderFurnitureCheckboxes([]);
+    }
+
+    function onTaskCategoryChange() {
+      const val = document.getElementById('taskCategory').value;
+      if (val === 'Toda a casa') {
+        document.getElementById('taskAllHouse').checked = true;
+      }
+      renderFurnitureCheckboxes([]);
+    }
+
+    function onTaskAllHouseToggle() {
+      const checked = document.getElementById('taskAllHouse').checked;
+      if (checked) {
+        document.getElementById('taskCategory').value = 'Toda a casa';
+        renderFurnitureCheckboxes([]);
+      }
     }
 
     function renderFurnitureCheckboxes(selectedList = []) {
@@ -1875,6 +2020,106 @@
       }).join('');
     }
 
+    // PRÉ-EDIÇÃO RÁPIDA (1 CLIQUE ADICIONA OU CLICAR EM ✎ PARA PRÉ-PREENCHER E EDITAR)
+    function resolvePresetCategory(presetCat) {
+      if (presetCat === 'Toda a casa') return 'Toda a casa';
+      const exact = state.rooms.find(r => r.toLowerCase() === presetCat.toLowerCase());
+      if (exact) return exact;
+      if (presetCat.toLowerCase().includes('quarto 1')) {
+        return state.rooms.find(r => r.toLowerCase().includes('quarto 1')) || state.rooms[0] || 'Toda a casa';
+      }
+      if (presetCat.toLowerCase().includes('escritório')) {
+        return state.rooms.find(r => r.toLowerCase().includes('escritório') || r.toLowerCase().includes('quarto 2')) || state.rooms[0] || 'Toda a casa';
+      }
+      if (presetCat.toLowerCase().includes('jantar')) {
+        return state.rooms.find(r => r.toLowerCase().includes('jantar')) || state.rooms[0] || 'Toda a casa';
+      }
+      if (presetCat.toLowerCase().includes('sala')) {
+        return state.rooms.find(r => r.toLowerCase().includes('sala')) || state.rooms[0] || 'Toda a casa';
+      }
+      return state.rooms[0] || 'Toda a casa';
+    }
+
+    function resolvePresetMemberId(preset) {
+      if (preset.preferMemberName) {
+        const found = state.members.find(m => m.name.toLowerCase().includes(preset.preferMemberName.toLowerCase()));
+        if (found) return found.id;
+      }
+      return currentMemberId || (state.members[0]?.id || null);
+    }
+
+    function renderPresetsBar() {
+      const bar = document.getElementById('presetsBar');
+      if (!bar) return;
+      bar.innerHTML = TASK_PRESETS.map((p, idx) => `
+        <div class="inline-flex items-center rounded-xl bg-[#0F111A] border border-[#282D40] overflow-hidden">
+          <button type="button" onclick="applyPresetQuickAdd(${idx})" title="Adicionar direto" class="text-[11px] font-medium px-2.5 py-1.5 hover:bg-white/10 text-[#F8FAFC] transition">
+            + ${p.label}
+          </button>
+          <button type="button" onclick="openPresetInModal(${idx})" title="Pré-editar antes de salvar" class="text-[11px] px-2 py-1.5 text-[#D88DB5] hover:bg-white/10 border-l border-[#282D40] transition">
+            ✎
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function applyPresetQuickAdd(idx) {
+      const p = TASK_PRESETS[idx];
+      if (!p) return;
+      const category = resolvePresetCategory(p.category);
+      const assigneeId = resolvePresetMemberId(p);
+      const newTask = {
+        id: null,
+        title: p.title,
+        description: p.description || '',
+        category: category === 'Toda a casa' ? (state.rooms[0] || 'Toda a casa') : category,
+        furnitureList: [...(p.furnitureList || [])],
+        priority: p.priority || 'Média',
+        freqDays: p.freqDays ?? 7,
+        weekdays: [],
+        dueDate: toISODate(new Date()),
+        assigneeId: p.shared ? null : assigneeId,
+        shared: !!p.shared,
+        allHouse: !!p.allHouse || category === 'Toda a casa',
+        rotateOnDone: !!p.rotateOnDone,
+        completed: false,
+        lastDoneBy: null
+      };
+      state.tasks.unshift(newTask);
+      renderAll();
+      await upsertTaskCloud(newTask);
+    }
+
+    function openPresetInModal(idx) {
+      const p = TASK_PRESETS[idx];
+      if (!p) return;
+      const resolvedCat = resolvePresetCategory(p.category);
+      const isAllHouse = !!p.allHouse || resolvedCat === 'Toda a casa';
+      document.getElementById('editingTaskId').value = '';
+      document.getElementById('taskModalHeading').textContent = 'Pré-edição de Tarefa';
+      document.getElementById('deleteTaskBtn').classList.add('hidden');
+      document.getElementById('taskTitle').value = p.title;
+      document.getElementById('taskDescription').value = p.description || '';
+      document.getElementById('taskCategory').value = isAllHouse ? 'Toda a casa' : resolvedCat;
+      renderFurnitureCheckboxes(p.furnitureList || []);
+      document.getElementById('taskPriority').value = p.priority || 'Média';
+      document.getElementById('taskDueDate').value = toISODate(new Date());
+      document.getElementById('taskAssignee').value = p.shared ? 'shared' : (resolvePresetMemberId(p) || '');
+      document.getElementById('taskAllHouse').checked = isAllHouse;
+      document.getElementById('taskRotateOnDone').checked = !!p.rotateOnDone;
+
+      if ([0, 1, 3, 7, 15, 30].includes(p.freqDays)) {
+        document.getElementById('taskFreq').value = String(p.freqDays);
+      } else {
+        document.getElementById('taskFreq').value = 'custom';
+        document.getElementById('taskCustomDays').value = p.freqDays || 5;
+      }
+      resetWeekdayButtons([]);
+      toggleFreqOptions();
+      toggleRotationOption();
+      document.getElementById('taskModal').classList.remove('hidden');
+    }
+
     function renderAll() {
       renderHoje();
       renderCalendar();
@@ -1885,9 +2130,6 @@
 
     // BADGES E CARTÃO DE TAREFA
     function getAssigneeBadge(task) {
-      if (task.allHouse) {
-        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/10 text-[#F8FAFC] border border-[#282D40]">🏠 Toda a casa</span>`;
-      }
       if (task.shared) {
         return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#D88DB5]/15 text-[#D88DB5] border border-[#D88DB5]/30">👥 Todos juntos</span>`;
       }
@@ -1896,6 +2138,9 @@
         return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-md" style="background:${m.color}22; color:${m.color}; border: 1px solid ${m.color}44;">
           <span class="w-1.5 h-1.5 rounded-full" style="background:${m.color}"></span>${m.name}
         </span>`;
+      }
+      if (task.allHouse) {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/10 text-[#F8FAFC] border border-[#282D40]">🏠 Toda a casa</span>`;
       }
       return `<span class="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/5 text-[#94A3B8] border border-[#282D40]">A definir</span>`;
     }
@@ -1917,7 +2162,7 @@
       if (days === 7) return 'Semanal';
       if (days === 15) return 'Quinzenal';
       if (days === 30) return 'Mensal';
-      return `A cada ${days} dias`;
+      return `${days} em ${days}`;
     }
 
     function getCommentCount(taskId) {
@@ -1936,6 +2181,7 @@
       const isUnassigned = !t.assigneeId && !t.shared && !t.allHouse;
       const cCount = getCommentCount(t.id);
       const furnArr = Array.isArray(t.furnitureList) ? t.furnitureList : [];
+      const scopeLabel = t.allHouse ? 'Toda a casa' : t.category;
 
       return `
         <div class="plenos-card plenos-card-hover rounded-2xl p-3.5 flex items-start gap-3 ${t.completed ? 'opacity-55' : ''}">
@@ -1959,7 +2205,7 @@
             <div class="flex flex-wrap items-center gap-1.5 mt-2">
               <button onclick="cycleAssignee('${t.id}')" title="Clique para trocar responsável">${getAssigneeBadge(t)}</button>
               ${isUnassigned ? `<button onclick="claimTask('${t.id}')" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 text-[#D88DB5] border border-[#282D40] transition">Pegar pra mim</button>` : ''}
-              <span class="text-[11px] text-[#94A3B8] bg-white/5 px-2 py-0.5 rounded-md">${t.allHouse ? '🏠 Toda a casa' : t.category}</span>
+              <span class="text-[11px] text-[#94A3B8] bg-white/5 px-2 py-0.5 rounded-md">${scopeLabel}</span>
               ${furnArr.map(f => `<span class="text-[11px] text-[#D88DB5] bg-[#D88DB5]/10 px-2 py-0.5 rounded-md">🛋️ ${f}</span>`).join('')}
               <span class="text-[11px] text-[#94A3B8] bg-white/5 px-2 py-0.5 rounded-md">↻ ${getFreqLabel(t)}</span>
               ${t.rotateOnDone ? `<span class="text-[10px] font-semibold text-[#34D399] bg-[#34D399]/10 px-1.5 py-0.5 rounded-md">🔄 Revezamento</span>` : ''}
@@ -2108,7 +2354,7 @@
       const prioOrder = { 'Alta': 1, 'Média': 2, 'Baixa': 3 };
 
       const forMeOrHouse = t =>
-        t.assigneeId === me.id || t.shared || t.allHouse || (!t.assigneeId && state.homeScope === 'mine');
+        t.assigneeId === me.id || t.shared || (!t.assigneeId && state.homeScope === 'mine');
       const scopedTasks = state.homeScope === 'mine' ? state.tasks.filter(forMeOrHouse) : state.tasks;
 
       const todayPending = scopedTasks.filter(t => !t.completed && diffDaysFromToday(t.dueDate) === 0);
@@ -2274,7 +2520,6 @@
               <button onclick="removeNote('${n.id}')" title="Excluir recado" class="text-xs text-[#94A3B8] hover:text-[#FB7185] px-1.5">✕</button>
             </div>
 
-            <!-- REAÇÕES -->
             <div class="flex flex-wrap items-center gap-1.5">
               ${REACTION_EMOJIS.map(emo => {
                 const users = Array.isArray(reactions[emo]) ? reactions[emo] : [];
@@ -2287,7 +2532,6 @@
               }).join('')}
             </div>
 
-            <!-- RESPOSTAS -->
             ${replies.length ? `
               <div class="space-y-1.5 pl-2.5 border-l-2 border-[#282D40]">
                 ${replies.map(r => `
@@ -2514,14 +2758,16 @@
           if (!matchTitle && !matchDesc && !matchCat && !matchFurn) return false;
         }
         if (fCat !== 'all') {
-          if (fCat === 'Toda a casa' && !t.allHouse && t.category !== 'Toda a casa') return false;
-          else if (fCat !== 'Toda a casa' && t.category !== fCat) return false;
+          if (fCat === 'Toda a casa') {
+            if (!t.allHouse && t.category !== 'Toda a casa') return false;
+          } else {
+            if (t.category !== fCat && !t.allHouse) return false;
+          }
         }
         if (fPrio !== 'all' && t.priority !== fPrio) return false;
-        if (fMem === 'unassigned' && (t.assigneeId || t.shared || t.allHouse)) return false;
+        if (fMem === 'unassigned' && (t.assigneeId || t.shared)) return false;
         if (fMem === 'shared' && !t.shared) return false;
-        if (fMem === 'allHouse' && !t.allHouse) return false;
-        if (fMem !== 'all' && fMem !== 'unassigned' && fMem !== 'shared' && fMem !== 'allHouse' && t.assigneeId !== fMem) return false;
+        if (fMem !== 'all' && fMem !== 'unassigned' && fMem !== 'shared' && t.assigneeId !== fMem) return false;
         return true;
       });
 
@@ -2538,11 +2784,9 @@
       const next = options[(options.indexOf(current) + 1) % options.length];
       if (next === 'shared') {
         t.shared = true;
-        t.allHouse = false;
         t.assigneeId = null;
       } else {
         t.shared = false;
-        t.allHouse = false;
         t.assigneeId = next;
       }
       renderAll();
@@ -2555,7 +2799,6 @@
       if (!t || !me) return;
       t.assigneeId = me.id;
       t.shared = false;
-      t.allHouse = false;
       renderAll();
       await upsertTaskCloud(t);
     }
@@ -2570,7 +2813,7 @@
 
       const changed = [];
       state.tasks.forEach(t => {
-        if (!t.completed && !t.assigneeId && !t.shared && !t.allHouse) {
+        if (!t.completed && !t.assigneeId && !t.shared) {
           const lightest = state.members.reduce((a, b) => loads[a.id] <= loads[b.id] ? a : b);
           t.assigneeId = lightest.id;
           loads[lightest.id] += weight[t.priority] || 1;
@@ -3185,7 +3428,7 @@
         resetWeekdayButtons([]);
       } else {
         document.getElementById('taskFreq').value = 'custom';
-        document.getElementById('taskCustomDays').value = t.freqDays || 4;
+        document.getElementById('taskCustomDays').value = t.freqDays || 5;
         resetWeekdayButtons([]);
       }
       toggleFreqOptions();
@@ -3231,8 +3474,8 @@
             freqDays,
             weekdays,
             dueDate,
-            assigneeId: !allHouseChecked && ass && ass !== 'shared' ? ass : null,
-            shared: !allHouseChecked && ass === 'shared',
+            assigneeId: ass && ass !== 'shared' ? ass : null,
+            shared: ass === 'shared',
             allHouse: allHouseChecked,
             rotateOnDone
           });
@@ -3248,8 +3491,8 @@
           freqDays,
           weekdays,
           dueDate,
-          assigneeId: !allHouseChecked && ass && ass !== 'shared' ? ass : null,
-          shared: !allHouseChecked && ass === 'shared',
+          assigneeId: ass && ass !== 'shared' ? ass : null,
+          shared: ass === 'shared',
           allHouse: allHouseChecked,
           rotateOnDone,
           completed: false,
